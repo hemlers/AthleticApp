@@ -1,6 +1,6 @@
 // Sorgt dafür, dass die App auch ohne Internet startet (z. B. am Platz).
 // Nach Änderungen an der App die Versionsnummer erhöhen.
-var CACHE = 'athletik-u15-v19';
+var CACHE = 'athletik-u15-v26';
 var FILES = ['./', 'index.html', 'app.js', 'uebungen.js', 'config.js', 'wappen.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'manifest.json'];
 
 self.addEventListener('install', function (e) {

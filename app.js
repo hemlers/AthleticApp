@@ -205,19 +205,30 @@ function goStart(role,msg){
 }
 function msgEl(el,t,err){ if(el) el.innerHTML=t?'<p class="msg '+(err?'err':'ok')+'">'+esc(t)+'</p>':''; }
 function renderRoles(msg){
-  [].forEach.call(document.querySelectorAll('#roles button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.role===roleSel));});
-  var h='', warn=!CONFIGURED&&roleSel&&roleSel!=='parent'?'<p class="msg err">Die App ist noch nicht mit der Datenbank verbunden. Siehe Anleitung, Schritt 3.</p>':'';
-  if(roleSel==='player') h='<div class="card"><label class="f" for="p-name">Dein Vorname</label><div class="row2"><input type="text" id="p-name" maxlength="24" autocomplete="given-name" autocapitalize="words" placeholder="z. B. Max"><button class="btn primary" id="p-go">Los</button></div><p class="note">Gibt es deinen Vornamen zweimal im Team, häng den ersten Buchstaben vom Nachnamen an, zum Beispiel „Max M.“.</p>'+warn+'<div id="p-msg"></div></div>';
-  else if(roleSel==='parent') h='<div class="card"><p>Sie sehen die App so, wie die Spieler sie sehen, und können alles ausprobieren. Gespeichert wird nichts – nach dem Schließen ist alles wieder weg.</p><button class="btn primary" id="par-go">App ansehen</button></div>';
-  else if(roleSel==='trainer') h='<div class="card"><label class="f" for="t-pw">Passwort</label><div class="row2"><input type="password" id="t-pw" autocomplete="current-password"><button class="btn primary" id="t-go">Anmelden</button></div>'+warn+'<div id="tr-msg"></div></div>';
-  document.getElementById('role-form').innerHTML=h.replace('<div class="card">','<div class="card qa">');
+  var warn=!CONFIGURED&&roleSel&&roleSel!=='parent'?'<p class="msg err">Die App ist noch nicht mit der Datenbank verbunden. Siehe Anleitung, Schritt 3.</p>':'', h='';
+  if(roleSel==='player') h='<h1 class="st-h">Wie heißt du?</h1><p class="st-p">Bist du neu, legt die App dein Profil an. Warst du schon mal da, geht es mit deinen Einheiten weiter.</p>'+
+    '<input class="st-in" type="text" id="p-name" maxlength="24" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Dein Vorname">'+
+    '<button class="btn primary st-go" id="p-go">Los geht’s</button><div id="p-msg"></div>'+warn+
+    '<p class="st-hint">Gibt es deinen Vornamen zweimal im Team? Dann häng den ersten Buchstaben vom Nachnamen an, zum Beispiel „Max M.“.</p>';
+  else if(roleSel==='trainer') h='<h1 class="st-h">Trainer</h1><p class="st-p">Mit dem Trainer-Passwort siehst du alle Spieler und verwaltest Einheiten, Übungen und Challenges.</p>'+
+    '<input class="st-in" type="password" id="t-pw" autocomplete="current-password" enterkeyhint="go" placeholder="Passwort">'+
+    '<button class="btn primary st-go" id="t-go">Anmelden</button>'+warn+'<div id="tr-msg"></div>';
+  else if(roleSel==='parent') h='<h1 class="st-h">Für Eltern</h1><p class="st-p">Sie sehen die App so, wie die Spieler sie sehen, und können alles ausprobieren. Gespeichert wird nichts. Nach dem Schließen ist alles wieder weg.</p>'+
+    '<button class="btn primary st-go" id="par-go">App ansehen</button>';
+  document.getElementById('v-start').classList.toggle('form',!!roleSel);
+  document.getElementById('role-form').innerHTML=roleSel?'<button class="back" data-roleback="1">'+IC.back+'Zurück</button><div class="st-form qa">'+h+'</div>':'';
   if(msg) msgEl(document.getElementById(roleSel==='trainer'?'tr-msg':'p-msg'),msg,true);
+  window.scrollTo(0,0);
 }
-document.getElementById('roles').addEventListener('click',function(e){var b=e.target.closest('button[data-role]'); if(!b) return; roleSel=b.dataset.role; renderRoles(); var f=document.querySelector('#role-form input'); if(f) f.focus();});
+/* Eingabefeld beim Öffnen der Tastatur sichtbar halten */
+if(window.visualViewport) visualViewport.addEventListener('resize',function(){ var a=document.activeElement; if(a&&a.matches&&a.matches('#role-form input')){ var g=document.querySelector('#role-form .st-go'); (g||a).scrollIntoView({block:'nearest'}); } });
+document.getElementById('role-form').addEventListener('focusin',function(e){ if(e.target.matches('input')) setTimeout(function(){ e.target.scrollIntoView({block:'center',behavior:'smooth'}); },300); });
+document.getElementById('v-start').addEventListener('click',function(e){var b=e.target.closest('button[data-role]'); if(!b) return; roleSel=b.dataset.role; renderRoles(); var f=document.querySelector('#role-form input'); if(f) f.focus();});
 document.getElementById('role-form').addEventListener('click',function(e){
   if(e.target.closest('#p-go')) joinPlayer();
   else if(e.target.closest('#par-go')) startParent();
   else if(e.target.closest('#t-go')) loginTrainer();
+  else if(e.target.closest('[data-roleback]')){ roleSel=null; renderRoles(); }
 });
 document.getElementById('role-form').addEventListener('keydown',function(e){
   if(e.key!=='Enter') return;
@@ -1369,7 +1380,7 @@ function renderSessions(){
   document.body.classList.toggle('running',!!RUN);
   renderRunTop();
   if(RUN){renderRun();return;}
-  clearInterval(PZT); wake(false); beatStop(); document.getElementById('runbar').innerHTML='';
+  clearInterval(PZT); wake(false); beatStop(); document.body.classList.remove('burn','rest'); document.getElementById('runbar').innerHTML='';
   var L=PSESS(), h='';
   if(!L.length){document.getElementById('sessions').innerHTML='<p class="empty">Dein Trainer hat gerade keine Einheit freigegeben.</p>';return;}
   if(!AMP){
@@ -1393,6 +1404,7 @@ function runInfo(){
 }
 function runFrac(){var o=runInfo(); if(RUN.i>=o.N) return 1; var part=o.st&&o.st.ex?Math.min(1,o.done/o.ns):0; return (RUN.i+part)/o.N;}
 function renderRunTop(){
+  var hd=document.querySelector('.top'); if(hd) document.documentElement.style.setProperty('--hdrh',hd.offsetHeight+'px');
   var el=document.getElementById('runtop');
   if(!RUN){el.hidden=true; el.innerHTML=''; el.dataset.sid=''; return;}
   var o=runInfo();
@@ -1451,6 +1463,8 @@ function renderRun(){
   document.getElementById('runbar').innerHTML='<div class="rb-main">'+bar+'</div><div class="rb-sub"><button class="rbs" data-back="1"'+(RUN.i===0&&!(o.done>0)&&!pausing?' disabled':'')+'>'+IC.back+'Zurück</button><button class="rbs" data-steps="1">'+IC.list+'Alle Schritte</button><button class="rbs red" data-abort="1">'+IC.x+'Abbrechen</button></div>';
   renderRunTop();
   clearInterval(PZT); if(pausing) PZT=setInterval(pauseTick,250);
+  document.body.classList.toggle('burn',RUN.i<N&&!pausing&&!(st&&st.ex&&o.done>=o.ns));
+  document.body.classList.toggle('rest',pausing);
   if(RUN.i>=N){ beatStop(); if(STAGE.anim) chime(); }
   else if(pausing) beatCalm();
   else if(st&&st.ex&&o.done>=o.ns) beatCalm();
@@ -1622,15 +1636,15 @@ var VIEWS=['training','uebungen','ich'], VALIAS={heute:'training',plan:'training
 var CURV=null;
 /* 3D-Flug zwischen den Seiten: die alte Seite fliegt an der Kamera vorbei, die neue kommt aus der Tiefe */
 var FLYING=false;
+/* Seitenwechsel: nur das Neue blendet kurz ein (Deckkraft und Verschiebung, läuft auf der Grafikkarte).
+   Früher lief das über View Transitions mit Bildschirmfotos der ganzen Seite, das war auf Handys zu langsam. */
 function fly(dir,update){
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, root=document.documentElement;
-  if(!dir||reduce){update();return;}
-  if(!document.startViewTransition){update(); var tg=document.body.classList.contains('m-trainer')?document.getElementById('v-trainer'):document.getElementById('appviews'); if(tg){tg.classList.remove('pg-enter'); void tg.offsetWidth; tg.classList.add('pg-enter');} return;}
-  if(FLYING){update();return;}
-  FLYING=true; root.classList.add('fly','fly-'+dir); bgFly(dir);
-  var vt=document.startViewTransition(update);
-  vt.ready.catch(function(){}); vt.updateCallbackDone.catch(function(){});
-  vt.finished.catch(function(){}).then(function(){FLYING=false; root.classList.remove('fly','fly-fwd','fly-back');});
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  update();
+  if(!dir||reduce) return;
+  var tg=document.body.classList.contains('m-trainer')?document.getElementById('v-trainer'):(document.body.classList.contains('running')?document.getElementById('sessions'):document.querySelector('#appviews > .view.on'));
+  if(!tg) return; tg.classList.remove('pg-in','pg-in-b'); void tg.offsetWidth; tg.classList.add(dir==='back'?'pg-in-b':'pg-in');
+  clearTimeout(tg._pgt); tg._pgt=setTimeout(function(){tg.classList.remove('pg-in','pg-in-b');},260);
 }
 function bgFly(dir){
   var sc=document.querySelector('#bgfx .scene'); if(!sc||!sc.animate) return;

@@ -2,7 +2,7 @@
 <html lang="de" data-focus="basis">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Athletik U15 – 1. FC-TSG Königstein</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -545,7 +545,7 @@ body:not(.m-app) #amp{display:none}
 .focusinfo b{display:block;color:var(--accent);font-weight:700;margin-bottom:2px}
 
 /* Laufende Einheit */
-body.running .top{position:relative}
+
 body.running #ampcta{display:none}
 #runtop{position:sticky;top:0;z-index:30;margin:0 -16px 4px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 10px;background:color-mix(in srgb,var(--glass-strong) 80%,transparent);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:.5px solid var(--sep)}
 #runtop[hidden]{display:none}
@@ -778,7 +778,7 @@ body.editing main{padding-bottom:120px}
 #bgfx .grain{opacity:1;background:url(data:image/png;base64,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) 0 0/128px 128px repeat}
 #bgfx .shade{background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,transparent 22%,transparent 60%,rgba(0,0,0,.35) 100%)}
 html[data-view="uebungen"] #bgfx .scene{opacity:.55}
-body.running #bgfx .scene{opacity:.4}
+
 .lt,.sh,.edhead h1{text-shadow:0 1px 10px rgba(0,0,0,.45)}
 
 /* Seitenwechsel: kurzes Durchblenden mit etwas Tiefe (Material „Fade through“) */
@@ -948,7 +948,7 @@ body.running #chall{display:none}
 #bgfx .sp{fill:none;stroke:#ffd21f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
 #bgfx .scene{opacity:.95}
 html[data-view="uebungen"] #bgfx .scene{opacity:.6}
-body.running #bgfx .scene{opacity:.35}
+
 @media (prefers-color-scheme:dark){
   .card.recm .btn.primary{background:#0b0b0c;color:#fff}
   .ftile{--fo:#06150e}
@@ -1139,6 +1139,217 @@ details.wk[open] summary::after{transform:rotate(-135deg)}
 details.wk{display:block!important;flex-direction:column}
 details.wk>summary{width:100%;box-sizing:border-box}
 .wkb{display:block;width:100%}
+
+/* ---------- Tempo: kein Weichzeichnen hinter Karten mehr (das kostet auf Handys am meisten) ---------- */
+.card,details.ex,.entry,.weekbar,.chip,.plist,.blk,.role button,#exq,.rules div,.ftile,.focusinfo,.amp,.ampline,.card.note-team,#runbar,nav,#sheet .panel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root{--glass:linear-gradient(180deg,rgba(255,255,255,.93),rgba(255,255,255,.84))}
+@media (prefers-color-scheme:dark){:root{--glass:linear-gradient(180deg,rgba(44,44,48,.94),rgba(30,30,32,.88))}}
+#bgfx{contain:strict;transform:translateZ(0)}
+
+@keyframes pg-in{from{opacity:0;transform:translate3d(0,12px,0)}}
+@keyframes pg-in-b{from{opacity:0;transform:translate3d(0,-8px,0)}}
+.pg-in{animation:pg-in 220ms cubic-bezier(0.32,0.72,0,1) both}
+.pg-in-b{animation:pg-in-b 200ms cubic-bezier(0.32,0.72,0,1) both}
+
+/* ---------- Laufende Einheit: eigener Kopf ganz oben ---------- */
+
+/* ---------- Brennender Rand während der Sätze, ruhiges Glühen in der Pause ---------- */
+#fx-edge{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity 500ms ease}
+#fx-edge i,#fx-edge b{position:absolute;inset:0;will-change:opacity,transform}
+#fx-edge .e1{box-shadow:inset 0 0 26px 5px rgba(255,96,0,.65),inset 0 0 64px 10px rgba(228,2,44,.30)}
+#fx-edge .e2{box-shadow:inset 0 0 14px 3px rgba(255,200,40,.75),inset 0 0 40px 8px rgba(255,120,0,.25)}
+#fx-edge b{top:auto;height:120px;background:linear-gradient(to top,rgba(255,90,0,.42),rgba(228,2,44,.16) 45%,transparent);transform-origin:50% 100%}
+body.running.burn #fx-edge{opacity:1}
+body.running.burn #fx-edge .e1{animation:flick1 1.7s steps(1,end) infinite}
+body.running.burn #fx-edge .e2{animation:flick2 1.1s linear infinite}
+body.running.burn #fx-edge b{animation:flame 1.4s ease-in-out infinite alternate}
+@keyframes flick1{0%{opacity:.85}9%{opacity:1}17%{opacity:.7}29%{opacity:.95}41%{opacity:.8}55%{opacity:1}68%{opacity:.75}80%{opacity:.92}100%{opacity:.85}}
+@keyframes flick2{0%{opacity:.35}20%{opacity:.8}35%{opacity:.5}55%{opacity:.95}70%{opacity:.45}85%{opacity:.75}100%{opacity:.35}}
+@keyframes flame{0%{transform:scaleY(.8);opacity:.75}50%{transform:scaleY(1.08);opacity:1}100%{transform:scaleY(.9);opacity:.85}}
+/* Pause: kühles, langsames Atmen in der Fokusfarbe */
+body.running.rest #fx-edge{opacity:1}
+body.running.rest #fx-edge .e1{box-shadow:inset 0 0 30px 6px color-mix(in srgb,var(--hi) 55%,transparent);animation:breathe 4s ease-in-out infinite}
+body.running.rest #fx-edge .e2,body.running.rest #fx-edge b{display:none}
+@keyframes breathe{0%,100%{opacity:.35}50%{opacity:.85}}
+/* Karte der aktiven Übung glüht mit */
+body.running.burn .card.run{box-shadow:0 0 0 1.5px rgba(255,120,0,.55),0 10px 34px rgba(255,80,0,.28)}
+@media (prefers-reduced-motion:reduce){#fx-edge i,#fx-edge b{animation:none!important}}
+
+
+/* ---------- Startseite ---------- */
+body.m-start .top{display:none}
+body.m-start main{padding-top:0;padding-bottom:0}
+#v-start .hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) 4px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.hero-club{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 6px 18px rgba(0,0,0,.25);font:700 .85rem var(--font);color:#1c1c1e}
+.hero-club img{height:30px;width:auto}
+.hero-mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 6px 20px}
+.hero-icon{width:84px;height:84px;border-radius:22px;background:#e4022c;display:grid;place-items:center;box-shadow:0 16px 40px rgba(228,2,44,.45),inset 0 1px 0 rgba(255,255,255,.25);margin-bottom:22px;animation:hero-pop 600ms cubic-bezier(0.34,1.4,0.64,1) both}
+.hero-icon svg{width:70px;height:70px;fill:#fff;transform:translate(-2px,8px) scale(1.35)}
+.hero-word{margin:0;font:900 clamp(3rem,15vw,4.6rem)/.9 var(--font);letter-spacing:-.045em;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.35);animation:hero-up 600ms 80ms cubic-bezier(0.32,0.72,0,1) both}
+.hero-sub{margin:8px 0 0;font:700 .95rem var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--hi);animation:hero-up 600ms 140ms cubic-bezier(0.32,0.72,0,1) both}
+.hero-tag{margin:18px 0 0;max-width:30ch;font-size:1.08rem;line-height:1.45;color:rgba(255,255,255,.86);animation:hero-up 600ms 200ms cubic-bezier(0.32,0.72,0,1) both}
+.hero-feat{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:10px;animation:hero-up 600ms 260ms cubic-bezier(0.32,0.72,0,1) both}
+.hero-feat li{display:flex;align-items:center;gap:12px;margin:0;font-size:.95rem;font-weight:600;color:#fff}
+.hero-feat .ic,.hero-feat .lights{flex:none;width:34px;height:34px;padding:7px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;box-sizing:border-box}
+.hero-feat .lights{transform:none;display:inline-flex;justify-content:center;gap:2px;padding:7px 6px}
+.hero-feat .lights i{width:5px;height:20px;transform:skewX(-18deg)}
+.hero-act{animation:hero-up 600ms 320ms cubic-bezier(0.32,0.72,0,1) both}
+#roles{display:flex;flex-direction:column;gap:10px}
+#roles .btn{width:100%;min-height:54px;font-size:1.05rem}
+#roles .btn.big{min-height:60px;font-size:1.15rem;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#roles .btn.primary{background:#fff;color:var(--accent)}
+#roles .role-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#roles .role-2 .btn{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+#v-start.form #roles{display:none}
+#role-form .card{margin:0}
+#role-form .back{display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:#fff;font:600 .95rem var(--font);padding:4px 2px 12px;cursor:pointer}
+#role-form .back .ic{width:16px;height:16px}
+#role-form input{font-size:1.1rem}
+@keyframes hero-up{from{opacity:0;transform:translate3d(0,16px,0)}}
+@keyframes hero-pop{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
+@media (min-width:700px){#v-start .hero{max-width:520px;margin:0 auto}}
+
+#roles .btn{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px}
+body.m-start #bgfx .scene{opacity:.45}
+body.m-start #bgfx .shade{background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.05) 40%,rgba(0,0,0,.45))}
+.hero-sub{color:rgba(255,255,255,.72)}
+#roles .btn{font-weight:700}
+@media (max-height:700px){.hero-feat{display:none}.hero-mid{padding:18px 6px 14px}.hero-icon{width:64px;height:64px;border-radius:17px;margin-bottom:14px}.hero-icon svg{width:54px;height:54px}.hero-tag{margin-top:12px}}
+#v-start.form .hero-feat{display:none}
+@media (max-height:700px){#v-start.form .hero-tag{display:none}}
+
+/* ---------- Startseite fürs Handy: Rolle wählen, dann ein Feld oben ---------- */
+#v-start .hero{display:none}
+.st-wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 2px 40px}
+.st-brand{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.95);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){.st-brand{background:rgba(36,36,38,.96)}}
+.st-icon{width:44px;height:44px;border-radius:12px;background:#e4022c;display:grid;place-items:center;flex:none}
+.st-icon svg{width:24px;height:30px;fill:#fff}
+.st-name{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.st-name b{font:900 1.35rem var(--font);letter-spacing:-.03em;color:var(--ink)}
+.st-name small{font-size:.78rem;color:var(--ink2);font-weight:600}
+.st-brand img{height:40px;width:auto;flex:none}
+.st-h{margin:30px 4px 8px;font:800 2.1rem/1.1 var(--font);letter-spacing:-.02em;color:#fff}
+.st-p{margin:0 4px;font-size:1.02rem;line-height:1.45;color:rgba(255,255,255,.85)}
+.st-q{margin:26px 4px 10px;font-weight:700;color:#fff}
+#v-start #roles{display:flex;flex-direction:column;gap:10px;margin:0}
+#v-start #roles button{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 14px;border:none;border-radius:18px;background:#fff;color:#1c1c1e;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.22);transition:transform var(--d-press) var(--ease-out)}
+@media (prefers-color-scheme:dark){#v-start #roles button{background:#2c2c2e;color:#fff}}
+#v-start #roles button:active{transform:scale(.98)}
+.ri{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff}
+.ri svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ri-p{background:#006343}.ri-t{background:#e4022c}.ri-e{background:#8f6700}
+.rtx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.rtx b{font-size:1.08rem}
+.rtx small{font-size:.86rem;color:#6e6e73;line-height:1.3}
+@media (prefers-color-scheme:dark){.rtx small{color:#aeaeb2}}
+#v-start #roles .rc{width:20px;height:20px;color:#aeaeb2;flex:none}
+#v-start.form #st-pick{display:none}
+#v-start #role-form{margin-top:18px}
+#v-start .st-form{padding:0 2px}
+#v-start .st-form .st-h{margin-top:6px}
+.st-in{width:100%;margin:22px 0 12px;min-height:58px;font-size:1.2rem!important;font-weight:600;border-radius:16px!important;background:#fff!important;color:#1c1c1e!important;border:none!important;padding:0 18px!important;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.st-go{width:100%;min-height:56px;font-size:1.1rem;font-weight:700;background:#fff!important;color:var(--accent)!important;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.st-hint{margin:16px 4px 0;font-size:.88rem;color:rgba(255,255,255,.75);line-height:1.4}
+#v-start .msg{margin:10px 2px 0}
+#role-form .back{display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:#fff;font:600 1rem var(--font);padding:6px 2px;cursor:pointer}
+#role-form .back .ic{width:18px;height:18px}
+
+#v-start #roles .rc{background:none!important;border-radius:0;padding:0}
+/* Kopf der Einheit sitzt bündig direkt unter dem App-Kopf und bleibt dort beim Scrollen */
+body.running #runtop{top:var(--hdrh,56px);margin-top:0;padding-top:8px;border-top:none}
+body.running .top::after{display:none}
+body.running #v-training{padding-top:0}
+/* Flackern in den Farben des Fokus statt Orange */
+#fx-edge .e1{box-shadow:inset 0 0 26px 5px color-mix(in srgb,var(--hi) 70%,transparent),inset 0 0 70px 12px color-mix(in srgb,var(--accent) 45%,transparent)}
+#fx-edge .e2{box-shadow:inset 0 0 12px 2px color-mix(in srgb,var(--hi) 45%,#fff),inset 0 0 38px 8px color-mix(in srgb,var(--hi) 30%,transparent)}
+#fx-edge b{background:linear-gradient(to top,color-mix(in srgb,var(--hi) 45%,transparent),color-mix(in srgb,var(--accent) 18%,transparent) 45%,transparent)}
+body.running.burn .card.run{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--hi) 70%,transparent),0 10px 34px color-mix(in srgb,var(--hi) 30%,transparent)}
+body.running.rest #fx-edge .e1{box-shadow:inset 0 0 30px 6px rgba(255,255,255,.28),inset 0 0 70px 10px color-mix(in srgb,var(--hi) 25%,transparent)}
+
+/* ---------- Startseite, Fassung 3: ein großer Knopf, Eltern klein, Trainer übers Schloss ---------- */
+#v-start #st-pick{display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 6px 0}
+.st-crest{width:96px;height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35));margin-bottom:18px}
+#v-start #st-pick .st-h{margin:0 0 8px;font-size:2rem;hyphens:manual}
+#v-start #st-pick .st-p{margin:0 0 28px;max-width:28ch}
+#v-start #roles{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:14px}
+#v-start #roles .st-main{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:14px 18px 14px 22px;border:none;border-radius:20px;background:#fff;color:var(--accent);text-align:left;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.3);transition:transform var(--d-press) var(--ease-out)}
+#v-start #roles .st-main:active{transform:scale(.98)}
+#v-start #roles .st-main span{flex:1;display:flex;flex-direction:column;gap:2px}
+#v-start #roles .st-main b{font:800 1.3rem var(--font);color:var(--accent)}
+#v-start #roles .st-main small{font-size:.9rem;color:#6e6e73;font-weight:500}
+#v-start #roles .st-main .ic{width:24px;height:24px;color:var(--accent);stroke-width:2.6;background:none;border-radius:0}
+#v-start #roles .st-parent{display:block;width:auto;align-self:center;min-height:44px;padding:10px 14px;border:none;background:none;box-shadow:none;color:rgba(255,255,255,.78);font:500 .92rem/1.35 var(--font);text-align:center;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px;cursor:pointer;max-width:30ch}
+.st-lock{width:42px;height:42px;border-radius:12px;border:none;background:var(--fill);color:var(--ink2);display:grid;place-items:center;flex:none;cursor:pointer;position:relative}
+.st-lock::after{content:"";position:absolute;inset:-4px}
+.st-lock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-brand img{display:none}
+/* Eingabe-Seite: Feld oben, Knopf direkt darunter, nichts hinter der Tastatur */
+#v-start.form .st-wrap{padding-bottom:50vh}
+@media (prefers-color-scheme:dark){#v-start #roles .st-main{background:#2c2c2e}#v-start #roles .st-main small{color:#aeaeb2}}
+
+
+/* ---------- Laufende Einheit: helle Bühne (dunkel im Dunkelmodus), Einheiten-Kopf in Feuerfarbe ---------- */
+body.running{--fire:var(--accent);--fire-ink:#fff}
+@media (prefers-color-scheme:dark){body.running{--fire:var(--hi);--fire-ink:#0b0b0c}}
+/* Hintergrund hell: gleiche Blitze, nur in zarten Tönen */
+body.running #bgfx{background:#f4f5f4}
+body.running #bgfx .g0{stop-color:#ffffff}
+body.running #bgfx .g1{stop-color:color-mix(in srgb,var(--accent) 5%,#f6f7f6)}
+body.running #bgfx .g2{stop-color:color-mix(in srgb,var(--accent) 9%,#eef0ef)}
+body.running #bgfx .h0{stop-color:var(--hi);stop-opacity:.18}
+body.running #bgfx .f0{stop-color:#ffffff}
+body.running #bgfx .f1{stop-color:color-mix(in srgb,var(--hi) 14%,#fff)}
+body.running #bgfx .f2{stop-color:color-mix(in srgb,var(--accent) 16%,#fff)}
+body.running #bgfx .f3{stop-color:color-mix(in srgb,var(--accent) 22%,#fff)}
+body.running #bgfx .bo{stroke:color-mix(in srgb,var(--accent) 28%,#fff)}
+body.running #bgfx .sh{fill:rgba(0,0,0,.05)}
+body.running #bgfx .hl,body.running #bgfx .sp{opacity:.35}
+body.running #bgfx .streak path{fill:color-mix(in srgb,var(--accent) 30%,transparent);opacity:.12}
+body.running #bgfx .dots{opacity:.05}
+body.running #bgfx .grain,body.running #bgfx .shade{display:none}
+body.running #bgfx .scene{opacity:1}
+@media (prefers-color-scheme:dark){
+  body.running #bgfx{background:#000}
+  body.running #bgfx .g0{stop-color:#000}
+  body.running #bgfx .g1{stop-color:color-mix(in srgb,var(--accent) 10%,#050505)}
+  body.running #bgfx .g2{stop-color:color-mix(in srgb,var(--accent) 6%,#000)}
+  body.running #bgfx .h0{stop-color:var(--hi);stop-opacity:.12}
+  body.running #bgfx .f0{stop-color:color-mix(in srgb,var(--hi) 22%,#111)}
+  body.running #bgfx .f1{stop-color:color-mix(in srgb,var(--hi) 14%,#0c0c0c)}
+  body.running #bgfx .f2{stop-color:color-mix(in srgb,var(--accent) 16%,#080808)}
+  body.running #bgfx .f3{stop-color:#050505}
+  body.running #bgfx .bo{stroke:color-mix(in srgb,var(--hi) 25%,#000)}
+  body.running #bgfx .sh{fill:rgba(0,0,0,.5)}
+}
+/* Texte direkt auf dem hellen Hintergrund dunkel */
+body.running .lt,body.running .sh{color:var(--ink);text-shadow:none}
+body.running :is(section,#sessions)>:is(p,.note,.empty){color:var(--ink2)}
+body.running .card,body.running .card.run{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){body.running .card,body.running .card.run{background:#1c1c1e;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.5)}}
+/* Einheiten-Kopf in Feuerfarbe */
+body.running #runtop{background:var(--fire);color:var(--fire-ink);border-bottom:none}
+body.running #runtop::before{background:var(--fire)}
+body.running #runtop .rtt b{color:var(--fire-ink)}
+body.running #runtop .rtt span{color:color-mix(in srgb,var(--fire-ink) 75%,transparent)}
+body.running #runtop .rtp{color:var(--fire-ink)}
+body.running #runtop .rtb,body.running #runtop .rtsnd{background:color-mix(in srgb,var(--fire-ink) 16%,transparent);color:var(--fire-ink)}
+body.running #runtop .pbar{background:color-mix(in srgb,var(--fire-ink) 25%,transparent)}
+body.running #runtop .pbar i{background:var(--fire-ink)}
+body.scrolled.running #runtop::before{box-shadow:0 8px 24px color-mix(in srgb,var(--fire) 35%,transparent)}
+/* Flackern in derselben Farbe wie der Einheiten-Kopf */
+body.running #fx-edge .e1{box-shadow:inset 0 0 24px 4px color-mix(in srgb,var(--fire) 75%,transparent),inset 0 0 70px 12px color-mix(in srgb,var(--fire) 30%,transparent)}
+body.running #fx-edge .e2{box-shadow:inset 0 0 10px 2px color-mix(in srgb,var(--fire) 90%,#fff),inset 0 0 36px 6px color-mix(in srgb,var(--fire) 25%,transparent)}
+body.running #fx-edge b{background:linear-gradient(to top,color-mix(in srgb,var(--fire) 38%,transparent),color-mix(in srgb,var(--fire) 12%,transparent) 45%,transparent)}
+body.running.burn .card.run{box-shadow:0 0 0 2px color-mix(in srgb,var(--fire) 60%,transparent),0 12px 34px color-mix(in srgb,var(--fire) 22%,transparent)}
+body.running.rest #fx-edge .e1{box-shadow:inset 0 0 30px 6px color-mix(in srgb,var(--fire) 35%,transparent)}
+
+body.running .setpanel{background:color-mix(in srgb,var(--fire) 9%,#fff)}
+@media (prefers-color-scheme:dark){body.running .setpanel{background:color-mix(in srgb,var(--fire) 12%,#1c1c1e)}body.running .setdots i{background:#3a3a3c}body.running .setdots i.d{background:var(--fire)}body.running .setdots i.c{box-shadow:inset 0 0 0 3px var(--fire);background:transparent}}
+/* Eltern: echter Knopf, aber zurückhaltend */
+#v-start #roles .st-parent{display:flex;align-items:center;gap:12px;width:100%;max-width:none;align-self:stretch;min-height:56px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:rgba(255,255,255,.9);font:600 .92rem/1.3 var(--font);text-align:left;text-decoration:none;transition:transform var(--d-press) var(--ease-out),background-color var(--d-press) ease}
+#v-start #roles .st-parent:active{transform:scale(.98);background:rgba(255,255,255,.18)}
+#v-start #roles .st-parent .ic{width:20px;height:20px;flex:none;stroke-width:2;color:rgba(255,255,255,.75)}
 /* Weniger Bewegung: alles aus, Endzustände bleiben */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -1164,14 +1375,23 @@ details.wk>summary{width:100%;box-sizing:border-box}
 
   <!-- START: Rolle wählen -->
   <section id="v-start">
-    <h1 class="lt">Willkommen</h1>
-    <p class="note" style="margin:-4px 2px 0">Wer bist du?</p>
-    <div class="role" id="roles">
-      <button data-role="player"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg></span><span><b>Spieler</b><span class="t">Mit deinem Vornamen anmelden. Deine Einheiten werden gespeichert und dein Trainer sieht sie.</span></span></button>
-      <button data-role="parent"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><span><b>Eltern</b><span class="t">Die App ansehen und ausprobieren. Es wird nichts gespeichert.</span></span></button>
-      <button data-role="trainer"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span><b>Trainer</b><span class="t">Mit Passwort. Spieler ansehen, Einheiten und Übungen verwalten.</span></span></button>
+    <div class="st-wrap">
+      <div class="st-brand">
+        <span class="st-icon" aria-hidden="true"><svg viewBox="4 -6 106 130"><path d="M40 0 L90 0 L70 38 L100 38 L22 118 L46 60 L14 60 Z"/></svg></span>
+        <span class="st-name"><b>ATHLETIC</b><small>U15 · 1. FC-TSG Königstein</small></span>
+        <button class="st-lock" data-role="trainer" aria-label="Trainer-Anmeldung"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></button>
+      </div>
+      <div id="st-pick">
+        <img class="st-crest" src="wappen.png" alt="Wappen 1. FC-TSG Königstein" width="96" height="87">
+        <h1 class="st-h">Dein Athletik&shy;training</h1>
+        <p class="st-p">Kurze Einheiten für zu Hause. Stärker, schneller, weniger verletzt.</p>
+        <div id="roles">
+          <button class="st-main" data-role="player"><span><b>Ich bin ein Spieler</b><small>Namen eingeben und loslegen</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="st-parent" data-role="parent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Ich bin ein Elternteil und möchte mir die App anschauen</span></button>
+        </div>
+      </div>
+      <div id="role-form"></div>
     </div>
-    <div id="role-form"></div>
   </section>
 
   <!-- TRAINER -->
@@ -1279,6 +1499,7 @@ details.wk>summary{width:100%;box-sizing:border-box}
 </nav>
 
 <div id="sheet" hidden inert></div>
+<div id="fx-edge" aria-hidden="true"><i class="e1"></i><i class="e2"></i><b></b></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
 <script src="uebungen.js"></script>

@@ -226,3 +226,27 @@ Unter Mehr → Konto → „Als Spieler ansehen“ siehst du die App so wie ein 
   - Beim Trainer sieht das Logbuch eines Spielers genauso aus.
   - Bei „Meine Challenges“ stehen die letzten drei, der Rest liegt hinter „Alle anzeigen“.
 - Der Zwischenspeicher steht jetzt auf v19.
+
+## Neu: schneller, Einheit im Vollbild, neue Startseite
+
+- **Tempo:**
+  - Der Wechsel zwischen den Bereichen ist jetzt eine kurze, leichte Einblendung. Vorher hat die App für jeden Wechsel ein Bild der ganzen Seite gemacht, das war auf Handys langsam.
+  - Die Karten zeichnen den Hintergrund nicht mehr weich. Das sieht fast gleich aus, braucht aber viel weniger Rechenleistung.
+- **Einheit:**
+  - Der Kopf der Einheit (Name, Schritt, Fortschritt) sitzt bündig direkt unter dem App-Kopf und bleibt beim Scrollen dort.
+  - In den Sätzen flackert der Bildschirmrand in den Farben des gewählten Fokus, in der Pause atmet er ruhig hell.
+  - Wer „Bewegung reduzieren“ eingeschaltet hat, sieht den Rand ohne Flackern.
+- **Startseite:** Oben stehen App-Name und Wappen, darunter „Willkommen!“ mit einem Satz zur App und drei große Karten: „Ich bin Spieler“, „Ich bin Trainer“, „Ich bin Elternteil“, jeweils mit einer kurzen Erklärung. Nach dem Tippen kommt eine eigene Seite mit Überschrift, Erklärung und dem Eingabefeld ganz oben, damit die Tastatur es nicht verdeckt.
+- Der Zwischenspeicher steht jetzt auf v22.
+
+## Neu: Startseite mit einem Knopf, Einheit auf heller Bühne
+
+- **Startseite:**
+  - Ein großer weißer Knopf „Ich bin ein Spieler“. Darunter ein zweiter, zurückhaltender Knopf „Ich bin ein Elternteil und möchte mir die App anschauen“.
+  - Trainer melden sich über das kleine Schloss oben rechts an.
+  - Die Eingabe für Namen und Passwort steht ganz oben auf einer eigenen Seite. Auf Android passt sich die Seite der Tastatur an, auf dem iPhone bleibt das Feld durch die Position oben sichtbar.
+- **Laufende Einheit:**
+  - Der Hintergrund wird hell, mit denselben Blitzen in zarten Tönen. Im Dunkelmodus ist er schwarz mit dunklen Blitzen.
+  - Der Kopf der Einheit hat die Feuerfarbe des Fokus, also kräftig im hellen und leuchtend im dunklen Modus. Der flackernde Rand hat genau dieselbe Farbe.
+  - Der normale App-Kopf bleibt weiß, im Dunkelmodus dunkel.
+- Der Zwischenspeicher steht jetzt auf v23.
