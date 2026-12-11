@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Athletik U15 – 1. FC-TSG Königstein</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=27">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=27">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=27">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Athletik U15">
@@ -1350,6 +1351,74 @@ body.running .setpanel{background:color-mix(in srgb,var(--fire) 9%,#fff)}
 #v-start #roles .st-parent{display:flex;align-items:center;gap:12px;width:100%;max-width:none;align-self:stretch;min-height:56px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:rgba(255,255,255,.9);font:600 .92rem/1.3 var(--font);text-align:left;text-decoration:none;transition:transform var(--d-press) var(--ease-out),background-color var(--d-press) ease}
 #v-start #roles .st-parent:active{transform:scale(.98);background:rgba(255,255,255,.18)}
 #v-start #roles .st-parent .ic{width:20px;height:20px;flex:none;stroke-width:2;color:rgba(255,255,255,.75)}
+/* ===== Dezember: Header blendet sich aus, klare Trainingsansicht, Tabata, Extra-Workouts ===== */
+.ftiles{grid-template-columns:repeat(2,1fr)}
+/* Header: beim Runterscrollen weg, beim Hochscrollen wieder da */
+.top{transition:transform 280ms cubic-bezier(0.32,0.72,0,1)}
+body.hdr-off:not(.m-start) .top{transform:translateY(calc(-100% - 24px))}
+body.hdr-off .top::after{opacity:0}
+/* Während einer Einheit braucht es den App-Header nicht: Die Einheit hat oben ihre eigene Leiste */
+body.running .top{display:none!important}
+body.running #runtop{top:0!important;padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important;margin-top:0}
+.rtc{width:40px;height:40px;border-radius:50%;border:none;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit;display:grid!important;place-items:center;padding:0;cursor:pointer;flex:none;position:relative;transition:transform var(--d-press) var(--ease-out)}
+.rtc::after{content:"";position:absolute;inset:-4px}
+.rtc:active{transform:scale(.94)}
+.rtc .ic{width:20px;height:20px;stroke-width:2.4}
+#runtop .rt{gap:12px}
+#runtop .rtt{text-align:center}
+#runtop .rtt b{font-size:1.02rem}
+body.running #runtop .rtt span{color:inherit;opacity:.85;font-weight:600}
+body.running #runtop .pbar{background:color-mix(in srgb,currentColor 22%,transparent);height:8px;border-radius:4px}
+body.running #runtop .pbar i{background:currentColor;border-radius:4px}
+/* Karte der laufenden Einheit */
+.card.rv{text-align:center;padding:18px 16px 16px}
+.rv-k{margin:0;font:800 .78rem var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.rv-n{font:800 1.75rem/1.12 var(--font-round);letter-spacing:-.01em;margin:6px 0 2px;text-wrap:balance}
+.rv-v{margin:0 0 4px;color:var(--ink2);font-weight:600;text-wrap:balance}
+.rv .fig{margin:12px auto 4px;max-width:360px}
+.rv-big{margin:12px 0 4px;padding:16px 12px;border-radius:22px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.rv-big b{display:block;font:800 clamp(1.9rem,8.5vw,2.6rem)/1.08 var(--font-round);letter-spacing:-.02em;text-wrap:balance}
+.rv-big small{display:block;font:700 .88rem/1.35 var(--font);color:var(--ink2);margin-top:6px}
+.rv-big small.rv-set{margin:0 0 6px;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.rv-big .setdots{margin:12px 0 0}
+.rv .setdots i{width:16px;height:16px}
+.rv-lv{display:flex;align-items:center;gap:10px;margin:14px 0 0}
+.rv-lv>span{font:700 .82rem var(--font);color:var(--ink2)}
+.rv-tip{margin:12px 0 0;font-size:.98rem;line-height:1.45;text-wrap:pretty}
+.rv-kg{margin:12px 0 0;font-weight:600}
+.rv-kg input{width:88px;display:inline-block;text-align:center}
+.rv .sp-p{margin-top:12px}
+.rv .how{text-align:left;margin-top:14px}
+.rv-ph{margin:10px 0 0;font:900 1.9rem/1 var(--font-round);letter-spacing:.01em;text-transform:uppercase}
+.rv-ph.work{color:var(--accent)}
+.rv-ph.rest,.rv-ph.gap,.rv-ph.get{color:var(--ink2)}
+.rv .pzring{width:min(64vw,240px);height:min(64vw,240px);margin:12px auto 6px}
+.rv .pzring .tt{font-size:clamp(3rem,15vw,4rem)}
+.rv-ring.rest .fg,.rv-ring.gap .fg,.rv-ring.get .fg{stroke:var(--ink2)}
+.rv-ring.work .fg,.rv-ring.go .fg{stroke:var(--accent)}
+.rv-rd{margin:6px 0 0;font-weight:700;color:var(--ink2)}
+.rv-next{margin:8px 0 0;font:800 1.15rem var(--font-round)}
+.rv-time{margin:14px 0 6px;font:800 2.4rem/1 var(--font-round);font-variant-numeric:tabular-nums;color:var(--accent)}
+.rv-ds{font-size:1.1rem;line-height:1.5;margin:10px 0 0;text-wrap:pretty}
+.rv-txt .tipbox{text-align:left}
+.rv.pause{background:var(--card)}
+.rounds{margin-top:6px}
+.seg.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg.big2 button{min-height:56px;font:700 1.1rem var(--font);border-radius:16px}
+/* Untere Leiste: ein großer Knopf, darunter nur Zurück und bei Bedarf eine zweite Möglichkeit */
+#runbar .rb-sub{display:flex!important;gap:8px}
+#runbar .rb-sub .rbs{flex:1;min-height:44px;font-size:.92rem}
+#runbar .rb-main .btn{min-height:62px;font-size:1.2rem;border-radius:18px}
+#runbar .btn.primary.hold{background:var(--fill);color:var(--ink);box-shadow:none}
+body.running main{padding-bottom:160px}
+/* Listen */
+.tbtag{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);margin-left:4px}
+
+.tbdur{margin:4px 0 0;font:700 1rem var(--font-round);min-height:44px;display:flex;align-items:center}
+.addrow:not(.one){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rv .tipbox{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--fill);font-size:.95rem;line-height:1.45;text-align:left}
+#runbar .rb-main .btn .ic{width:22px;height:22px;margin-right:6px;stroke-width:2.6}
+#runbar .rb-main .btn{display:inline-flex;align-items:center;justify-content:center}
 /* Weniger Bewegung: alles aus, Endzustände bleiben */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

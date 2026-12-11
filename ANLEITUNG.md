@@ -250,3 +250,24 @@ Unter Mehr → Konto → „Als Spieler ansehen“ siehst du die App so wie ein 
   - Der Kopf der Einheit hat die Feuerfarbe des Fokus, also kräftig im hellen und leuchtend im dunklen Modus. Der flackernde Rand hat genau dieselbe Farbe.
   - Der normale App-Kopf bleibt weiß, im Dunkelmodus dunkel.
 - Der Zwischenspeicher steht jetzt auf v23.
+
+## Neu: ohne Musik, Header blendet sich aus, Tabata, Extra-Workouts
+
+- **Musik:** Der Beat ist komplett raus. Es gibt nur noch kurze Töne, wenn eine Pause endet oder bei Tabata eine Runde wechselt. Die Einstellung `beat` in `config.js` wird nicht mehr gebraucht. Wenn sie in deiner `config.js` noch steht, stört sie nicht.
+- **Header:** Beim Runterscrollen verschwindet der Kopf der App, beim Hochscrollen kommt er sofort zurück. Während einer Einheit ist er ganz weg, dann steht oben nur die Leiste der Einheit.
+- **Laufende Einheit:**
+  - Oben links das X zum Beenden, in der Mitte Name und Schritt, rechts die Liste aller Schritte, darunter der Fortschritt.
+  - In der Mitte groß, was zu tun ist: Name der Übung, Bild, die Wiederholungen in großer Schrift und Punkte für die Sätze.
+  - Unten ein großer Knopf für den nächsten Schritt, darunter nur „Zurück“ und, wenn es passt, eine zweite Möglichkeit wie „Überspringen“.
+  - Freie Schritte wie Aufwärmen oder Dehnen haben einen Timer, der auf Wunsch runterzählt.
+- **Tabata (Zeit statt Wiederholungen):**
+  - Im Editor einer Einheit unter „Art“ auf „Tabata (Zeit)“ tippen. Dann legst du fest: Sekunden Übung, Sekunden Pause, Runden pro Übung und die Pause vor der nächsten Übung.
+  - Die Spieler tippen auf „Start“. Die App zählt 5 Sekunden runter, dann wechseln Übung und Pause von selbst, mit Piepton und Vibration. Mit „Pause“ hält man die Uhr an.
+  - Als Beispiel liegt das ausgeblendete Extra-Workout „Tabata Rumpf-Power“ bereit (4 × 20 s, 10 s Pause).
+  - Auch Claude kann mit dem Skill Tabata-Workouts bauen.
+- **Extra-Workouts statt Fokus „Weiteres“:**
+  - Spieler wählen nur noch zwischen Kraft und Explosiv.
+  - Unter Einheiten gibt es den Knopf „Extra-Workout“. Diese Workouts stehen bei den Spielern unten unter „Extra-Workouts“, gehen auch ohne Ampel und zählen nicht zur Empfehlung.
+  - Fertig angelegt sind „Koordination und Stabilität“ (die Übungen vom alten Fokus „Weiteres“), „Dehnen“ und „Regeneration“. Du kannst sie bearbeiten, ausblenden oder löschen.
+  - Schritte, die bisher „Nur Fokus Weiteres“ hatten, sind in den normalen Einheiten ausgeblendet. Im Editor stehen sie als „Ausgeblendet (alter Fokus „Weiteres“)“. Du kannst sie dort auf „Alle“ stellen oder löschen.
+- Der Zwischenspeicher steht jetzt auf v28.

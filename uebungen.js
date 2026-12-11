@@ -532,11 +532,31 @@ EX.cutting={name:'Abstoppen und Richtungswechsel',typ:'Verletzungsprophylaxe Kni
   ['Abstoppen und 90° Richtungswechsel','3 × 4 pro Seite, 60 s Pause','Schneller Wechsel ohne Einknicken','Zweimal hintereinander sauber'],
   ['Richtung auf Zeichen: Partner zeigt erst im letzten Moment','3 × 4, 60 s Pause','Reagieren und trotzdem sauber bremsen','Höchste Stufe. Anlauf länger und schneller machen.']]};
 
-(function(){
-  var S1=AREAS.basis.sess;
-  function ins(sid,afterEx,step){var s=S1.filter(function(x){return x.id===sid;})[0]; var i=-1; s.steps.forEach(function(st,k){if(afterEx===null?(!st.ex&&i<0):st.ex===afterEx)i=k;}); s.steps.splice(i+1,0,step);}
-  ins('b1','pogo',{ex:'ladder',min:'3',focus:'koord'});
-  ins('b2',null,{ex:'cutting',min:'3',focus:'koord'});
-  S1.filter(function(x){return x.id==='b2';})[0].steps.push({ex:'balance',min:'3',focus:'koord'});
-  ins('b3',null,{ex:'bear',min:'2',focus:'koord'});
-})();
+/* Extra-Workouts: stehen bei den Spielern unten, unabhängig von Fokus und Empfehlung.
+   Ersetzen den früheren dritten Fokus „Weiteres“. */
+AREAS.basis.sess.push(
+  {id:'x_koord',extra:true,need:'y',lab:'Extra',name:'Koordination und Stabilität',where:'Rasen, Halle oder Flur, 4 Hütchen oder Schuhe als Markierung',
+   tip:'Schnelle Füße, sicheres Abstoppen und Gleichgewicht schützen Knie und Sprunggelenk. Nicht am Tag vor dem Spiel.',
+   steps:[{min:'2',nm:'Aufwärmen',ds:'2 min locker traben, 10 Hampelmänner, 10 Ausfallschritte'},{ex:'ladder',min:'3'},{ex:'cutting',min:'3'},{ex:'balance',min:'3'},{ex:'bear',min:'2'}]},
+  {id:'x_dehnen',extra:true,need:'o',lab:'Extra',name:'Dehnen',where:'Zu Hause auf einer Matte oder einem Handtuch',
+   tip:'Ruhig atmen und nie in den Schmerz dehnen. Ein leichtes Ziehen ist genau richtig. Am besten nach dem Training oder abends.',
+   steps:[
+    {min:'1',nm:'Vorderer Oberschenkel',ds:'Im Stand einen Fuß zum Po ziehen, Knie zeigen nach unten, Hüfte leicht nach vorn. 30 s pro Bein.'},
+    {min:'1',nm:'Hinterer Oberschenkel',ds:'Ein Bein gestreckt auf die Ferse stellen, Zehen zu dir, mit geradem Rücken nach vorn beugen. 30 s pro Bein.'},
+    {min:'1',nm:'Hüftbeuger',ds:'Halber Kniestand wie beim Antrag. Po anspannen und die Hüfte langsam nach vorn schieben. 30 s pro Seite.'},
+    {min:'1',nm:'Wade',ds:'Hände an die Wand, ein Bein lang nach hinten, Ferse bleibt am Boden. 30 s pro Bein.'},
+    {min:'1',nm:'Innenseite Oberschenkel',ds:'Im Sitzen die Fußsohlen zusammen, Knie sinken lassen, Ellbogen drücken leicht. 60 s.'},
+    {min:'1',nm:'Po',ds:'Auf dem Rücken liegen, einen Fuß auf das andere Knie legen und das untere Bein zu dir ziehen. 30 s pro Seite.'}]},
+  {id:'x_regen',extra:true,need:'o',lab:'Extra',name:'Regeneration',where:'Zu Hause oder am Platz, eine Matte',
+   tip:'Für den Tag nach dem Spiel oder nach einer harten Einheit. Alles locker, nichts darf anstrengen.',
+   steps:[
+    {min:'5',nm:'Locker bewegen',ds:'5 min ganz locker traben, Rad fahren oder zügig gehen. Du kannst dich dabei unterhalten.'},
+    {min:'2',nm:'Hüfte kreisen',ds:'Im Stand mit einem Knie große Kreise nach außen und nach innen malen. 10 pro Richtung und Bein.'},
+    {min:'2',nm:'Katze und Kuh',ds:'Im Vierfüßlerstand den Rücken langsam rund machen und dann ins Hohlkreuz sinken lassen. 10 ruhige Wiederholungen.'},
+    {min:'2',nm:'Weltbeste Dehnung',ds:'Großer Ausfallschritt, Hand innen neben den Fuß, dann den Arm zur Decke aufdrehen. 5 pro Seite, langsam.'},
+    {min:'2',nm:'Ruhig atmen',ds:'Auf den Rücken legen, Beine angewinkelt. 4 s durch die Nase ein, 6 s durch den Mund aus. 2 min.'}]},
+  {id:'x_tabata',extra:true,need:'o',lab:'Tabata',active:false,name:'Tabata Rumpf-Power',where:'Zu Hause, eine Matte',
+   tip:'20 Sekunden so viele saubere Wiederholungen wie möglich, dann 10 Sekunden Pause. Die App zählt mit und piept.',
+   tb:{work:20,rest:10,rounds:4,pause:30},
+   steps:[{min:'2',nm:'Aufwärmen',ds:'Armkreisen, 20 Hampelmänner, 10 Kniebeugen'},{ex:'pushup',min:'3'},{ex:'bear',min:'3'},{ex:'side',min:'3'}]}
+);
