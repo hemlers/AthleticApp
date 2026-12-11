@@ -1,6 +1,6 @@
 ---
 name: athletik-workout
-description: Baut und überarbeitet Workouts für die App „Athletik U15“ (1. FC-TSG Königstein) im Chat: PDF-Übersicht plus Import-Code, beliebig oft änderbar, auch für Einheiten aus der App.
+description: Baut und überarbeitet Workouts für die App „Athletik U15“ (1. FC-TSG Königstein) im Chat, normal mit Wiederholungen oder als Tabata auf Zeit, auch Extra-Workouts wie Dehnen oder Regeneration: PDF-Übersicht plus Import-Code, beliebig oft änderbar.
 ---
 
 # Workouts für „Athletik U15“ bauen und überarbeiten
@@ -19,6 +19,8 @@ Es gibt zwei Startpunkte:
    - Dauer (üblich sind 12–20 Minuten) und Ort (zu Hause, Platz, Halle)
    - Material (keins, Treppenstufe, Kurzhanteln, Gummiband, Geländer)
    - Niveau der Gruppe, falls es eine Rolle spielt
+   - Art: normal mit Sätzen und Wiederholungen oder **Tabata** auf Zeit (siehe unten). Sagt der Trainer „Tabata“, „auf Zeit“, „Intervalle“ oder „20/10“, ist es Tabata.
+   - Normale Einheit oder **Extra-Workout** (siehe unten). Dehnen, Regeneration, Mobilität, Koordination als Zusatz oder ein Spezial-Workout sind meist Extra-Workouts.
    Wenn der Trainer nur kurz schreibt („mach mir was für Rumpf, 15 min“), triff sinnvolle Annahmen und nenne sie in einem Satz.
 
 2. **Vorhandene Übungen zuerst nutzen.** Der Katalog unten enthält alle Übungen, die die App schon kennt, mit fertigen Skizzen, Stufen und Texten. Nimm sie mit ihrer `id` in die Schritte auf. Eine neue Übung legst du nur an, wenn keine passende existiert.
@@ -28,7 +30,29 @@ Es gibt zwei Startpunkte:
    - Erster Schritt: Aufwärmen (2–3 min, freier Schritt mit konkreten Übungen).
    - Explosive und schnelle Übungen (Sprünge, Pogo, Sprints) kommen früh, solange die Spieler frisch sind. Danach Kraft, zum Schluss Rumpf oder Stabilität.
    - 4–7 Übungen, Minuten pro Schritt realistisch (inkl. Pausen meist 2–4 min).
-   - Optional `fokus`: `"basis"` (nur Spieler mit Fokus Kraft & Stabilität), `"explo"` (nur Fokus Explosivität) oder `"koord"` (nur dritter Fokus: heißt in der App standardmäßig „Weiteres“, der Trainer kann ihn umbenennen; zurzeit Koordination & Verletzungsprophylaxe). Ohne `fokus` sehen alle den Schritt. Jeder Spieler wählt seinen Fokus in der App. Typisch: Für jede Fokus-Variante gibt es einen Schritt mit `fokus`, der Rest gilt für alle.
+   - Optional `fokus`: `"basis"` (nur Spieler mit Fokus Kraft & Stabilität) oder `"explo"` (nur Fokus Explosivität). Ohne `fokus` sehen alle den Schritt. Jeder Spieler wählt seinen Fokus in der App. Typisch: Für jede Fokus-Variante gibt es einen Schritt mit `fokus`, der Rest gilt für alle. Einen dritten Fokus gibt es nicht mehr. Steht in einem Code aus der App noch `"fokus": "koord"`, ist der Schritt dort ausgeblendet. Lass ihn so oder frag den Trainer, ob er ihn für alle sichtbar machen oder löschen will.
+
+## Tabata (Zeit statt Wiederholungen)
+
+Bei Tabata läuft jede Übung der Einheit auf Zeit: Die Spieler machen so viele saubere Wiederholungen wie möglich, dann kommt eine kurze Pause, das Ganze über mehrere Runden. Danach folgt eine Pause und die nächste Übung. Die App zählt runter, piept und wechselt von selbst. Freie Schritte (Aufwärmen, Abwärmen) bleiben normal mit Minuten.
+
+- Die Einheit bekommt das Feld `"tabata": { "arbeit": 20, "pause": 10, "runden": 4, "pauseUebung": 30 }` (alles in Sekunden, `runden` pro Übung).
+- Die Zeit gilt für **alle** Übungen der Einheit. Unterschiedliche Zeiten pro Übung gibt es nicht. Wer das braucht, baut zwei Einheiten.
+- `min` bei Übungsschritten rechnet die App selbst aus (Runden × (Arbeit + Pause) + Pause danach). Schreib trotzdem einen passenden Wert hinein.
+- Die Dosierung aus den Stufen zählt bei Tabata nicht, nur die Variante der Stufe und „Darauf achten“.
+- Gut geeignet: Übungen, die man im Takt sauber wiederholen kann oder die gehalten werden (`pushup`, `bear`, `side`, `rollout`, `bridge`, `calf`, `pogo` in Stufe 1–2, `ladder`). Nicht geeignet: `nordic`, `copenhagen` in den langen Hebeln, Sprünge mit hoher Landung (`jump2`, `jump1` ab Stufe 2), alles mit Kurzhanteln. Explosive Übungen gehören nicht unter Ermüdung.
+- Richtwerte U15: klassisch 20 s Arbeit, 10 s Pause. Für Einsteiger 20/20 oder 30/30. 3–4 Runden pro Übung, 3–5 Übungen, 30–60 s Pause zwischen den Übungen. Echte 8 Runden nur bei Oberkörper und Rumpf und nur für eine Übung.
+- Im PDF steht bei Tabata-Einheiten statt der Dosierung „Runden × Sekunden“.
+
+## Extra-Workouts
+
+Extra-Workouts stehen bei den Spielern unten unter „Extra-Workouts“, zum Beispiel Dehnen, Regeneration, Mobilität oder ein Spezial-Workout. Sie zählen nicht zur Tagesempfehlung und gehen auch ohne Ampel. Ist eine Ampel ausgefüllt, gilt `belastung` trotzdem: Ein Extra-Workout mit `beine-intensiv` ist bei Gelb gesperrt.
+
+- Die Einheit bekommt `"extra": true` und meist `"etikett": "Extra"`.
+- Dehnen und Regeneration bestehen meist nur aus freien Schritten mit `titel`, `text` und `min` (1–5 min). Der Spieler kann bei jedem freien Schritt einen Timer starten. Schreib die Zeit pro Seite in den Text, z. B. „30 s pro Bein“.
+- Belastung bei Dehnen und Regeneration: `oberkoerper`.
+- Ein Extra-Workout kann auch Tabata sein.
+
 
 4. **Neue Übungen sauber beschreiben** (nur wenn nötig):
    - `id` mit `x_` am Anfang, nur Kleinbuchstaben, Ziffern und Unterstrich, z. B. `x_skater_hops`. Die `id` darf es im Katalog oder im eingefügten Code noch nicht geben.
@@ -140,7 +164,34 @@ Werte für `belastung`:
 | `beine-leicht` | Kontrolle, Landung, leichtere Beinarbeit | bei Grün oder Gelb |
 | `oberkoerper` | Oberkörper, Rumpf, kaum Beinbelastung | fast immer (nicht am Spieltag) |
 
-Freie Schritte haben `titel`, `text`, `min`. Übungsschritte haben `uebung` (die id), `min`, optional `fokus`. Mehrere Einheiten in `einheiten` sind erlaubt. Gibt es keine eigenen Übungen, lass `uebungen` leer (`[]`). Eine `id` für eine neue Einheit erfindest du nicht, die vergibt die App.
+Beispiel für ein Tabata-Extra-Workout (nur die Einheit, `uebungen` bleibt leer):
+
+```json
+{
+  "format": "athletik-u15-workout",
+  "version": 1,
+  "einheiten": [
+    {
+      "name": "Tabata Rumpf",
+      "extra": true,
+      "belastung": "oberkoerper",
+      "etikett": "Extra",
+      "ort": "Zu Hause, eine Matte",
+      "tipp": "20 Sekunden so viele saubere Wiederholungen wie möglich, dann 10 Sekunden Pause.",
+      "tabata": { "arbeit": 20, "pause": 10, "runden": 4, "pauseUebung": 30 },
+      "schritte": [
+        { "titel": "Aufwärmen", "text": "Armkreisen, 20 Hampelmänner, 10 Kniebeugen", "min": 2 },
+        { "uebung": "pushup", "min": 3 },
+        { "uebung": "bear", "min": 3 },
+        { "uebung": "side", "min": 3 }
+      ]
+    }
+  ],
+  "uebungen": []
+}
+```
+
+Freie Schritte haben `titel`, `text`, `min`. Übungsschritte haben `uebung` (die id), `min`, optional `fokus`. Optional an der Einheit: `"extra": true` und `"tabata": {…}`. Fehlen sie, ist es eine normale Einheit mit Wiederholungen. Mehrere Einheiten in `einheiten` sind erlaubt. Gibt es keine eigenen Übungen, lass `uebungen` leer (`[]`). Eine `id` für eine neue Einheit erfindest du nicht, die vergibt die App.
 
 ## Regeln für U15
 
@@ -148,7 +199,8 @@ Freie Schritte haben `titel`, `text`, `min`. Übungsschritte haben `uebung` (die
 - Technik vor Last, Qualität vor Menge. Explosive Übungen mit wenigen Wiederholungen und vollen Pausen.
 - Nordic Hamstrings (`nordic`) nur in `beine-intensiv`-Einheiten. Die App sperrt sie in den 2 Tagen vor einem Spiel.
 - Pro Einheit nicht mehr als 2 Sprungübungen.
-- Für den dritten Fokus (`koord`, „Weiteres“) mit Koordination & Verletzungsprophylaxe eignen sich besonders `balance`, `ladder`, `cutting`, `land`, `nordic` und `copenhagen`.
+- Für Koordination und Verletzungsprophylaxe (gern als Extra-Workout) eignen sich besonders `balance`, `ladder`, `cutting`, `land`, `nordic` und `copenhagen`.
+- Tabata: keine Sprünge mit harter Landung, keine Nordic Hamstrings, kein Zusatzgewicht. Saubere Technik geht vor Tempo, das steht auch im `tipp`.
 - Jede neue Übung braucht einen Satz zur Sicherheit.
 - Keine Übungen, die nur mit Trainer oder Physio sicher sind.
 
@@ -162,6 +214,8 @@ Deutsch, du-Form an die Spieler, kurze klare Sätze, wie ein Trainer auf dem Pla
 - Gibt es jede `uebung` aus den Schritten im Katalog oder in `uebungen`?
 - Sind bei einer Einheit aus der App alle `id`s unverändert?
 - Passen die Dosierungen zum Format „Sätze × Wdh., Pause“?
+- Bei Tabata: Stehen `arbeit`, `pause`, `runden` und `pauseUebung` als Zahlen in Sekunden da, und passen die Übungen zu Tabata?
+- Ist ein Dehnen-, Regenerations- oder Zusatz-Workout als `"extra": true` markiert?
 - Stimmt die Summe der Minuten ungefähr mit der gewünschten Dauer?
 - Passt `belastung` zur tatsächlichen Beinbelastung?
 
@@ -219,7 +273,7 @@ KATALOG = json.loads(r"""{"wall":["Wand-Drill","Technik – unterstützend",["Ha
 GREEN, RED, INK, MUTED, SOFT, LINE = (colors.HexColor(c) for c in ("#006343", "#e4022c", "#16201b", "#56635c", "#e3f1eb", "#dfe4e1"))
 BEL = {"beine-intensiv": ("Beine intensiv", "nur bei Grün"), "beine-leicht": ("Beine leicht", "bei Grün oder Gelb"),
        "oberkoerper": ("Oberkörper & Rumpf", "fast immer, nicht am Spieltag")}
-FOKUS = {"basis": "nur Fokus Kraft & Stabilität", "explo": "nur Fokus Explosivität", "koord": "nur dritter Fokus (Weiteres)"}
+FOKUS = {"basis": "nur Fokus Kraft & Stabilität", "explo": "nur Fokus Explosivität", "koord": "alter Fokus „Weiteres“, in der App ausgeblendet"}
 EQ = {"kurzhanteln": "Kurzhanteln", "gummiband": "Gummiband"}
 
 def t(s):  # Text für reportlab: escapen, Zeichen ohne Glyphe ersetzen
@@ -275,10 +329,15 @@ def main():
 
     for e in data.get("einheiten", []):
         steps = e.get("schritte", [])
-        mins = sum(int(s.get("min") or 0) for s in steps)
+        tbt = e.get("tabata") if isinstance(e.get("tabata"), dict) else None
+        tbmin = max(1, int((int(tbt.get("runden", 4)) * (int(tbt.get("arbeit", 20)) + int(tbt.get("pause", 10))) + int(tbt.get("pauseUebung", 30))) / 60 + 0.5)) if tbt else 0
+        smin = lambda s: tbmin if (tbt and s.get("uebung")) else int(s.get("min") or 0)
+        mins = sum(smin(s) for s in steps)
         bel = BEL.get(e.get("belastung"), ("–", ""))
         if len(data.get("einheiten", [])) > 1: E.append(P(t(e.get("name")), "h2"))
-        info = [P(f"<b>Belastung:</b> {t(bel[0])} – Ampel: {t(bel[1])}"), P(f"<b>Dauer:</b> ca. {mins} min · <b>Übungen:</b> {sum(1 for s in steps if s.get('uebung'))}"
+        info = ([P("<b>Extra-Workout</b>: steht bei den Spielern unten unter „Extra-Workouts“, geht auch ohne Ampel")] if e.get("extra") else [])
+        if tbt: info.append(P(f"<b>Tabata:</b> {tbt.get('runden')} Runden × {tbt.get('arbeit')} s Übung, {tbt.get('pause')} s Pause, {tbt.get('pauseUebung')} s Pause vor der nächsten Übung"))
+        info += [P(f"<b>Belastung:</b> {t(bel[0])} – Ampel: {t(bel[1])}"), P(f"<b>Dauer:</b> ca. {mins} min · <b>Übungen:</b> {sum(1 for s in steps if s.get('uebung'))}"
                 + (f" · <b>Etikett:</b> {t(e.get('etikett'))}" if e.get("etikett") else ""))]
         if e.get("ort"): info.append(P(f"<b>Ort und Material:</b> {t(e.get('ort'))}"))
         if e.get("tipp"): info.append(P(f"<b>Tipp:</b> {t(e.get('tipp'))}"))
@@ -296,9 +355,10 @@ def main():
                 else:
                     nm = f"<b>{t(uid)}</b> <font color='#e4022c'>(eigene Übung aus der App)</font>"; detail = "Stufen wie in der App hinterlegt"
                 if s.get("fokus"): nm += f"<br/><font size='8' color='#56635c'>{FOKUS.get(s['fokus'], '')}</font>"
+                if tbt: detail = f"<b>{tbt.get('runden')} × {tbt.get('arbeit')} s</b> · " + detail
             else:
                 nm = f"<b>{t(s.get('titel'))}</b>"; detail = t(s.get("text"))
-            rows.append([P(str(i)), P(str(s.get("min", ""))), P(nm), P(detail, "s")])
+            rows.append([P(str(i)), P(str(smin(s))), P(nm), P(detail, "s")])
         tb = Table(rows, colWidths=[8 * mm, 11 * mm, 52 * mm, 103 * mm], repeatRows=1)
         tb.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE),
                                 ("BACKGROUND", (0, 0), (-1, 0), SOFT), ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
