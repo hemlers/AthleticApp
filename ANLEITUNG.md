@@ -271,3 +271,23 @@ Unter Mehr → Konto → „Als Spieler ansehen“ siehst du die App so wie ein 
   - Fertig angelegt sind „Koordination und Stabilität“ (die Übungen vom alten Fokus „Weiteres“), „Dehnen“ und „Regeneration“. Du kannst sie bearbeiten, ausblenden oder löschen.
   - Schritte, die bisher „Nur Fokus Weiteres“ hatten, sind in den normalen Einheiten ausgeblendet. Im Editor stehen sie als „Ausgeblendet (alter Fokus „Weiteres“)“. Du kannst sie dort auf „Alle“ stellen oder löschen.
 - Der Zwischenspeicher steht jetzt auf v28.
+
+## Neu: Ampel-Schalter, Ampel als Ablauf, Trainingsdauer, Videos, Challenge-Ziel
+
+**Einmal in Supabase ausführen:** Für die Videos musst du `supabase-update-video.sql` einmal im SQL Editor ausführen (Inhalt kopieren, einfügen, Run). Das ändert nur eine Funktion, deine Daten bleiben, wie sie sind. Ohne dieses Update klappt alles andere, nur das Hochladen von Videos meldet einen Fehler.
+
+- **Ampel-Schalter (Trainer → Mehr):**
+  - **An:** wie bisher. Die Spieler füllen die Ampel aus, Einheiten, die heute zu viel wären, sind gesperrt.
+  - **Nur Hinweis:** Die Ampel empfiehlt weiter die passende Einheit, sperrt aber nichts.
+  - **Aus:** Die Ampel ist für alle ausgeblendet, zum Beispiel in der Sommerpause.
+  - Steht die Ampel nicht auf „An“, zeigt die Übersicht unter „Heute“ einen Hinweis.
+- **Ampel für die Spieler:** Beim ersten Mal erklärt eine Seite, worum es geht: Belastung und Erholung, Grün, Gelb und Rot. Dann kommt eine Frage pro Bildschirm mit kurzer Begründung. Jede Antwort hat einen farbigen Punkt, der zeigt, wie sie wirkt. Am Ende steht die Kette der Antworten mit dem Ergebnis darunter und was heute möglich ist.
+- **Trainingsdauer (nur Trainer):** Im Logbuch eines Spielers steht bei jeder neuen Einheit, wie viele Minuten sie wirklich offen war, wie lange sie geplant war, wie oft Pausen übersprungen wurden und wann sie gestartet wurde. Unter 45 % der geplanten Zeit steht „sehr schnell“ in Rot. Die Spieler sehen das nicht. Gezählt wird nur die Zeit, in der die App offen ist.
+- **Trainingsansicht in zwei Teilen:**
+  1. **Erklären:** Stufe aus einer Liste mit Namen und Dosierung wählen („letztes Mal“ ist markiert), dann „So geht’s“ in nummerierten Schritten mit Merksätzen, dann „Deine Aufgabe“ in drei Kacheln (Sätze, pro Satz, Pause). Knopf: „Verstanden, los geht’s“.
+  2. **Machen:** Satz für Satz, groß und knapp. Die Stufe lässt sich über „Stufe 2: … ändern“ wechseln. „So geht’s“ öffnet die Erklärung noch einmal.
+- **Fehler behoben:** Beim Wechsel der Stufe wurden die geschafften Sätze auf null gesetzt, deshalb mussten manche Spieler 4 oder 5 Sätze machen. Jetzt bleiben geschaffte Sätze gezählt. Ein schneller Doppeltipp zählt nicht mehr als zweiter Satz.
+- **Videos (5 Sekunden):** Im Übungs-Editor unter „Video“ ein Video vom Handy wählen, mit dem Regler die besten 5 Sekunden suchen, „Diese 5 Sekunden nehmen“. Die App verkleinert das Video auf ca. 100 bis 400 KB, ohne Ton, und lädt es hoch. Bei den Spielern läuft es in Schleife über der Skizze. Auf den Handys wird es einmal geladen und dann gespeichert. Höchstens 80 Videos.
+- **Challenge mit Ziel:** Beim Anlegen trägst du ein Ziel ein, zum Beispiel 40 Liegestütze oder 2:30 min. Das geht auch später direkt auf der Karte der Challenge. Die Spieler sehen ab dem nächsten Tag oben im Training „Geschafft“ oder „Diesmal nicht geschafft“. Eine Rangliste gibt es nicht mehr. Du siehst, wer mitgemacht hat und wer das Ziel erreicht hat.
+- **Schrift:** Die Schalter „Extra-Workout“ und „Sichtbar für Spieler“ im Einheiten-Editor haben sich überlagert. Das ist behoben. Alle Seiten wurden auf 320 und 375 Pixel Breite automatisch auf überlappende oder abgeschnittene Schrift geprüft.
+- Zwischenspeicher: v29.
