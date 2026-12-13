@@ -1417,6 +1417,13 @@ function renderSessions(){
    Zwei Arten: Wiederholungen (Sätze, Pause läuft von selbst) und Tabata (Zeit: Übung, Pause, Runden).
    Uhr RUN.clk: k = pz (Satzpause) | get (gleich geht's los) | work | rest | gap (Pause zwischen Übungen) | txt (Timer bei freiem Schritt)
    Für den Trainer zählt RUN.act die Zeit, in der die Einheit wirklich offen war (Spieler sehen das nicht). */
+/* Während einer Einheit scrollt nur der Bereich zwischen den beiden Leisten (#sessions), nicht die Seite.
+   So bleiben oben und unten auch auf dem iPhone fest stehen. */
+function runTop(){ var el=document.getElementById('sessions'); if(document.body.classList.contains('running')&&el) el.scrollTop=0; else window.scrollTo(0,0); }
+function runLayout(){ var r=document.documentElement.style, t=document.getElementById('runtop'), b=document.getElementById('runbar');
+  if(t&&!t.hidden) r.setProperty('--rth',t.offsetHeight+'px'); if(b) r.setProperty('--rbh',b.offsetHeight+'px'); }
+window.addEventListener('resize',function(){ if(RUN) runLayout(); });
+if(window.ResizeObserver){ try{ var RO=new ResizeObserver(function(){ if(RUN) runLayout(); }); RO.observe(document.getElementById('runtop')); RO.observe(document.getElementById('runbar')); }catch(e){} }
 var PENDSTART=null, STAGE={key:'',dir:'fwd',anim:false}, CLK=null, PING=null, LASTTAP=0;
 function runInfo(){
   var s=ALLSESS[RUN.sid], L=STEPS(s), N=L.length, st=L[RUN.i]||null, o={s:s,L:L,N:N,st:st,tb:TB(s)};
@@ -1524,7 +1531,7 @@ function renderRun(){
   document.getElementById('sessions').innerHTML='<div class="'+(STAGE.anim?'stage'+(STAGE.dir==='back'?' back':''):'')+'">'+h+'</div>';
   var canBack=RUN.i>0||o.done>0||!!(c&&c.k!=='txt');
   document.getElementById('runbar').innerHTML='<div class="rb-main">'+main+'</div><div class="rb-sub"><button class="rbs" data-back="1"'+(canBack?'':' disabled')+'>'+IC.back+'Zurück</button>'+alt+'</div>';
-  renderRunTop(); loadVids();
+  renderRunTop(); loadVids(); runLayout();
   clearInterval(CLK); CLK=null; if(c&&c.hold==null) CLK=setInterval(clkTick,200);
   document.body.classList.toggle('burn',ph==='go');
   document.body.classList.toggle('rest',ph==='rest');
@@ -1551,13 +1558,13 @@ function clkDone(quiet){
     if(c.r<tb.rounds-1){ if(tb.rest>0){ clkSet('rest',tb.rest,c.r); if(!quiet) sig('stop'); } else { clkSet('work',tb.work,c.r+1); if(!quiet) sig('go'); } }
     else { RUN.i++; RUN.clk=null; var nx=STEPS(o.s)[RUN.i]; if(nx&&nx.ex){ RUN.sets[nx.ex]=0; RUN.go[nx.ex]=1; if(tb.pause>0) clkSet('gap',tb.pause,0); else clkSet('work',tb.work,0); } if(!quiet) sig('stop'); }
   }
-  saveRun(); renderRun(); if(STAGE.anim) window.scrollTo(0,0);
+  saveRun(); renderRun(); if(STAGE.anim) runTop();
 }
-function exDone(o){ RUN.clk=null; RUN.i++; saveRun(); renderRun(); window.scrollTo(0,0); }
+function exDone(o){ RUN.clk=null; RUN.i++; saveRun(); renderRun(); runTop(); }
 function onRunClick(e){
   var a=e.target.closest('a[data-goto]'); if(a){pendingOpen=a.dataset.goto; return;}
   var b=e.target.closest('button'); if(!b||b.disabled) return; var d=b.dataset;
-  if(d.start){ var ss=ALLSESS[d.start]; if(!AMP&&ampHard()&&!(ss&&ss.extra)){PENDSTART=d.start; openAmpel(true);return;} ensureAudio(); var n0=Date.now(); RUN={sid:d.start,i:0,lv:{},sets:{},go:{},t0:n0,ts:n0,act:0,skp:0}; STAGE.key=''; saveRun(); NAVFX='fwd'; renderSessions(); window.scrollTo(0,0); return; }
+  if(d.start){ var ss=ALLSESS[d.start]; if(!AMP&&ampHard()&&!(ss&&ss.extra)){PENDSTART=d.start; openAmpel(true);return;} ensureAudio(); var n0=Date.now(); RUN={sid:d.start,i:0,lv:{},sets:{},go:{},t0:n0,ts:n0,act:0,skp:0}; STAGE.key=''; saveRun(); NAVFX='fwd'; renderSessions(); runTop(); return; }
   if(!RUN) return;
   runPing();
   var o=runInfo(), st=o.st, now=Date.now();
@@ -1571,14 +1578,14 @@ function onRunClick(e){
   if(d.lvsheet&&st&&st.ex){ openSheet('<h3 class="sh-t">Level wählen</h3><p class="note" style="margin:-6px 0 10px">'+EX[st.ex].name+'. Schon geschaffte Sätze bleiben gezählt.</p><div class="sheet-scroll run-lv">'+lvListHTML(o,true)+'</div><button class="btn" style="width:100%;margin-top:12px" data-sclose="1" data-focus1>Abbrechen</button>'); return; }
   if(d.explain&&st&&st.ex){ var ee=EX[st.ex]; openSheet('<h3 class="sh-t">'+ee.name+'</h3><div class="sheet-scroll"><ol class="rv-steps">'+ee.ablauf.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+(ee.cues&&ee.cues.length?'<div class="rv-cues"><b>Merk dir:</b>'+ee.cues.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>':'')+howHTML(ee,o,true)+'</div><button class="btn primary" style="width:100%;margin-top:12px" data-sclose="1" data-focus1>Weiter trainieren</button>'); return; }
   if(d.abort){ var hc=RUN.clk&&RUN.clk.hold==null; if(hc) RUN.clk.hold=clkLeft(RUN.clk); renderRun();
-    askSheet('Einheit beenden?','Was du in dieser Einheit gemacht hast, wird nicht gespeichert.','Beenden','Weiter trainieren',function(){ clearInterval(CLK); CLK=null; pingLoop(false); RUN=null; saveRun(); NAVFX='back'; renderSessions(); window.scrollTo(0,0); }); return; }
+    askSheet('Einheit beenden?','Was du in dieser Einheit gemacht hast, wird nicht gespeichert.','Beenden','Weiter trainieren',function(){ clearInterval(CLK); CLK=null; pingLoop(false); RUN=null; saveRun(); NAVFX='back'; renderSessions(); runTop(); }); return; }
   ensureAudio();
-  if(d.go&&st&&st.ex){ RUN.go[st.ex]=1; saveRun(); renderRun(); window.scrollTo(0,0); return; }
+  if(d.go&&st&&st.ex){ RUN.go[st.ex]=1; saveRun(); renderRun(); runTop(); return; }
   if(d.setdone&&st&&st.ex){
     if(o.done>=o.ns){ exDone(o); return; }
     RUN.sets[st.ex]=o.done+1; if(navigator.vibrate) navigator.vibrate(10);
     if(RUN.sets[st.ex]<o.ns){ if(o.ps) clkSet('pz',o.ps); else RUN.clk=null; } else { RUN.clk=null; RUN.i++; }
-    saveRun(); renderRun(); window.scrollTo(0,0); return; }
+    saveRun(); renderRun(); runTop(); return; }
   if(d.tbgo&&o.tb){ RUN.go[st.ex]=1; RUN.sets[st.ex]=0; clkSet('get',5,0); saveRun(); renderRun(); return; }
   if(d.tstart){ clkSet('txt',(parseInt(st.min,10)||1)*60,0); saveRun(); renderRun(); return; }
   if(d.clkhold&&RUN.clk){ RUN.clk.hold=Math.max(0,clkLeft(RUN.clk)); saveRun(); renderRun(); return; }
@@ -1591,12 +1598,12 @@ function onRunClick(e){
     if(!o.tb&&o2.done>0&&o2.done>=o2.ns){ RUN.sets[st.ex]=o2.ns; toast('Übung geschafft'); exDone(o2); return; }
     saveRun(); renderRun(); return; }
   if(d.rpain){RUN.pain=d.rpain==='1'; saveRun(); renderRun(); return;}
-  if(d.next){RUN.clk=null; if(st&&!st.ex) RUN.tdone=RUN.i; RUN.i++; saveRun(); renderRun(); window.scrollTo(0,0); return;}
+  if(d.next){RUN.clk=null; if(st&&!st.ex) RUN.tdone=RUN.i; RUN.i++; saveRun(); renderRun(); runTop(); return;}
   if(d.back){
     var c=RUN.clk;
     if(st&&st.ex&&!o.tb&&(c||o.done>0)){ RUN.clk=null; RUN.sets[st.ex]=Math.max(0,o.done-1); }
     else if(st&&st.ex&&o.tb&&(c||o.done>0)){ RUN.clk=null; RUN.sets[st.ex]=0; }
-    else { RUN.clk=null; if(RUN.i>0) RUN.i--; var pst=STEPS(o.s)[RUN.i]; if(pst&&pst.ex){ RUN.sets[pst.ex]=0; RUN.go[pst.ex]=0; } RUN.tdone=null; RUN.tauto=null; window.scrollTo(0,0); }
+    else { RUN.clk=null; if(RUN.i>0) RUN.i--; var pst=STEPS(o.s)[RUN.i]; if(pst&&pst.ex){ RUN.sets[pst.ex]=0; RUN.go[pst.ex]=0; } RUN.tdone=null; RUN.tauto=null; runTop(); }
     saveRun(); renderRun(); return; }
   if(d.finish){
     var items=[];
@@ -1605,7 +1612,7 @@ function onRunClick(e){
     var t0=new Date(RUN.t0||Date.now());
     var le={d:today(),s:o.s.id,n:o.s.name,need:o.s.need,pain:RUN.pain,items:items,dur:Math.round((RUN.act||0)/1000),plan:sessMin(o.s)*60,skp:RUN.skp||0,st0:('0'+t0.getHours()).slice(-2)+':'+('0'+t0.getMinutes()).slice(-2)};
     if(RUN.pain&&RUN.painNote&&RUN.painNote.trim()) le.painNote=RUN.painNote.trim().slice(0,300); S.log.push(le);
-    clearInterval(CLK); CLK=null; pingLoop(false); RUN=null; saveRun(); renderTrainTop(); NAVFX='back'; renderSessions(); renderEx(); renderLog(); window.scrollTo(0,0);
+    clearInterval(CLK); CLK=null; pingLoop(false); RUN=null; saveRun(); renderTrainTop(); NAVFX='back'; renderSessions(); renderEx(); renderLog(); runTop();
     toast(MODE==='parent'?'Fertig! (In der Vorschau wird nichts gespeichert)':'Stark! Einheit gespeichert.');
   }
 }

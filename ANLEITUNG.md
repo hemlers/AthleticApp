@@ -301,3 +301,4 @@ Unter Mehr → Konto → „Als Spieler ansehen“ siehst du die App so wie ein 
 - **Challenge (Trainer):** Alle Ergebnisse stehen wieder mit Zahl oder Zeit in Reihenfolge, dazu ein Haken für „Ziel geschafft“. Die Spieler sehen weiterhin nur „geschafft“ oder „nicht geschafft“.
 - Zwischenspeicher: v31.
 - **Fehler behoben:** Der Doppeltipp-Schutz hat Tipps auf „Weiter“, „Satz geschafft“ und „Pause überspringen“ verschluckt, wenn man zügig getippt hat. Jetzt zählen nur noch zwei Tipps innerhalb von 0,22 s als einer.
+- **Workout-Leisten fest:** Während einer Einheit bewegt sich die Seite selbst nicht mehr. Oben steht die Leiste mit X und Fortschritt, unten die Knöpfe, beide fest. Nur der Bereich dazwischen scrollt. Vorher konnten die Leisten auf dem iPhone verrutschen. Zwischenspeicher: v32.
