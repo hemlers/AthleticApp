@@ -101,7 +101,7 @@ function profileGone(){
   goStart('player','Dein Profil „'+n+'“ wurde vom Trainer gelöscht. Bitte gib einen neuen Namen ein.');
 }
 
-/* ---------- Trainer-Vorgaben für einen Spieler (Nachricht, Stufen) ---------- */
+/* ---------- Trainer-Vorgaben für einen Spieler (Nachricht, Level) ---------- */
 function applyCoach(c){
   if(c&&typeof c==='object') COACH=c;
   if(MODE!=='player') return;
@@ -445,11 +445,11 @@ function tChallenge(){
     h+='<div class="chstats"><div><b>'+rk.length+'<small>/'+TL.length+'</small></b><span>mitgemacht</span></div><div><b class="okc">'+(hasG?met:'–')+'</b><span>geschafft</span></div><div><b class="noc">'+(hasG?rk.length-met:'–')+'</b><span>nicht geschafft</span></div></div>';
     if(!hasG) h+='<div class="chgoal"><label class="f" for="chg-'+c.id+'">Ziel eintragen</label><div class="chg-row"><input type="'+(c.type==='time'?'text':'number')+'" id="chg-'+c.id+'" inputmode="numeric" placeholder="'+(c.type==='time'?'z. B. 2:30':'z. B. 40')+'"><button class="btn primary" data-chgoal="'+c.id+'">Speichern</button></div><p class="hint">Ohne Ziel sehen die Spieler nicht, ob sie es geschafft haben.</p></div>';
     if(rk.length){
-      var open=CHOPEN===c.id, byName=rk.slice().sort(function(x,y){var mx=chMet(c,x.v),my=chMet(c,y.v); if(mx!==my) return mx?-1:1; return x.name.localeCompare(y.name,'de');}), top=open?byName:byName.slice(0,6);
-      h+='<ul class="chres-l">'+top.map(function(x){var m=chMet(c,x.v); return '<li class="'+(m===true?'ok':m===false?'no':'')+'"><span class="cri" aria-hidden="true">'+(m===true?IC.check:m===false?'–':'·')+'</span><span class="nm">'+esc(x.name)+'</span><b>'+chFmt(c,x.v)+'</b></li>';}).join('')+'</ul>';
+      var open=CHOPEN===c.id, top=open?rk:rk.slice(0,8);
+      h+='<ol class="chres-l">'+top.map(function(x){var m=chMet(c,x.v); return '<li class="'+(m===true?'ok':m===false?'no':'')+'"><span class="crn">'+x.rank+'.</span><span class="nm">'+esc(x.name)+'</span><b>'+chFmt(c,x.v)+'</b><span class="cri" aria-label="'+(m===true?'geschafft':m===false?'nicht geschafft':'kein Ziel')+'">'+(m===true?IC.check:m===false?'–':'')+'</span></li>';}).join('')+'</ol>';
       var miss=TL.filter(function(p){return !rk.some(function(x){return x.id===p.id;});}).map(function(p){return esc(p.name);});
       if(open&&miss.length) h+='<p class="note" style="margin:8px 0 0">Noch nicht dabei: '+miss.join(', ')+'</p>';
-      if(rk.length>6||miss.length) h+='<button class="lnk" data-chopen="'+c.id+'">'+(open?'Weniger anzeigen':'Alle '+rk.length+' Ergebnisse'+(miss.length?' und wer fehlt':''))+'</button>';
+      if(rk.length>8||miss.length) h+='<button class="lnk" data-chopen="'+c.id+'">'+(open?'Weniger anzeigen':'Alle '+rk.length+' Ergebnisse'+(miss.length?' und wer fehlt':''))+'</button>';
     }
     h+='</div>';
   });
@@ -518,11 +518,11 @@ function tPlayers(){
     var nG=weekGroups(d.log).length; if(nG>4) h+='<button class="lnk" data-tlogall="'+p.id+'">'+(TLOGALL===p.id?'Weniger anzeigen':'Alle '+nG+' Wochen anzeigen')+'</button>';
   }
   h+='</div></details>';
-  h+='<details class="card set"><summary>Stufen festlegen</summary><div style="padding-top:8px"><p class="note" style="margin-top:0">Stufe ändern und übernehmen. Gilt beim nächsten Öffnen der App.</p>';
+  h+='<details class="card set"><summary>Level festlegen</summary><div style="padding-top:8px"><p class="note" style="margin-top:0">Level ändern und übernehmen. Gilt beim nächsten Öffnen der App.</p>';
   usedEx().forEach(function(id){var L=stuFor(id,d.eq),n=Math.min(Math.max(d.levels[id]||1,1),L.length),o='';
-    for(var i=1;i<=L.length;i++) o+='<option value="'+i+'"'+(i===n?' selected':'')+'>Stufe '+i+' – '+esc(unesc(L[i-1][0])).slice(0,34)+'</option>';
+    for(var i=1;i<=L.length;i++) o+='<option value="'+i+'"'+(i===n?' selected':'')+'>Level '+i+' – '+esc(unesc(L[i-1][0])).slice(0,34)+'</option>';
     h+='<label class="f">'+esc(exName(id))+'</label><select class="in" data-clv="'+id+'" data-cur="'+n+'">'+o+'</select>';});
-  h+='<p><button class="btn primary" data-tlv="1">Stufen übernehmen</button></p></div></details>';
+  h+='<p><button class="btn primary" data-tlv="1">Level übernehmen</button></p></div></details>';
   var pch=chList().filter(function(c){return d.ch[c.id];}).sort(function(a,b){return a.from<b.from?1:-1;});
   h+='<details class="card set"><summary>Challenges <small class="note" style="font-weight:400">· '+pch.length+' von '+chList().length+'</small></summary><div style="padding-top:6px">';
   if(!pch.length) h+='<p class="empty">Noch bei keiner Challenge mitgemacht.</p>';
@@ -591,7 +591,7 @@ function edSessHTML(){
   var tb=s.tb;
   h+='<h2 class="sh">Art</h2><div class="card ed"><div class="seg" style="margin:0"><button data-ed="tboff" aria-pressed="'+!tb+'">Wiederholungen</button><button data-ed="tbon" aria-pressed="'+!!tb+'">Tabata (Zeit)</button></div>'+
     (tb?'<p class="hint">Jede Übung läuft auf Zeit: so oft wie sauber möglich, dann Pause. Die App zählt runter und piept. Freie Schritte (z. B. Aufwärmen) bleiben normal. „Pause danach“ ist die Pause, bevor die nächste Übung startet.</p><div class="g2 nr"><div><label class="f">Übung (s)</label><input type="number" min="5" max="300" inputmode="numeric" data-b="tb.work" value="'+esc(tb.work)+'"></div><div><label class="f">Pause (s)</label><input type="number" min="0" max="300" inputmode="numeric" data-b="tb.rest" value="'+esc(tb.rest)+'"></div></div><div class="g2 nr"><div><label class="f">Runden</label><input type="number" min="1" max="20" inputmode="numeric" data-b="tb.rounds" value="'+esc(tb.rounds)+'"></div><div><label class="f">Pause danach (s)</label><input type="number" min="0" max="600" inputmode="numeric" data-b="tb.pause" value="'+esc(tb.pause)+'"></div></div>'
-      :'<p class="hint">Spieler machen Sätze und Wiederholungen nach der Stufe. Die Satzpause läuft von selbst.</p>')+'</div>';
+      :'<p class="hint">Spieler machen Sätze und Wiederholungen nach dem Level. Die Satzpause läuft von selbst.</p>')+'</div>';
   var stb=TB(cleanTb(s.tb)?{tb:cleanTb(s.tb)}:null);
   h+='<h2 class="sh">Ablauf <small>'+s.steps.length+' Schritte · ca. '+s.steps.reduce(function(t,x){return t+(x.ex&&stb?tbMin(stb):(parseInt(x.min,10)||0));},0)+' min</small></h2>';
   s.steps.forEach(function(st,i){
@@ -642,7 +642,7 @@ function xListHTML(){
     if(!EX0[id]) t.push('eigene'); else if((CONTENT.exercises||{})[id]) t.push('bearbeitet');
     if(used.indexOf(id)<0) t.push('nicht im Plan');
     if((e.img||[]).length) t.push('📷'); if(e.video) t.push('▶');
-    return '<li><button data-xedit="'+id+'"><span><b>'+e.name+'</b><small>'+e.stufen.length+(e.stufen.length===1?' Stufe':' Stufen')+(t.length?' · '+t.join(' · '):'')+'</small></span><span aria-hidden="true">'+IC.chev+'</span></button></li>';
+    return '<li><button data-xedit="'+id+'"><span><b>'+e.name+'</b><small>'+e.stufen.length+(e.stufen.length===1?' Level':' Level')+(t.length?' · '+t.join(' · '):'')+'</small></span><span aria-hidden="true">'+IC.chev+'</span></button></li>';
   }).join('')+'</ul>';
 }
 function openEx(id){
@@ -672,16 +672,16 @@ function edExHTML(){
   h+='<h2 class="sh">Video <small>5 Sekunden</small></h2><div class="card ed"><p class="note" style="margin-top:0">Ein kurzes Video zeigt die Bewegung besser als jedes Foto. Du wählst 5 Sekunden aus, die App macht das Video klein (meist unter 0,5 MB). Ohne Ton. Steht bei den Spielern über den Fotos.</p>'+
     (o.vid?'<div class="exmedia ed-vid" data-vid="'+o.vid+'"><p class="note">Video lädt …</p></div><div class="row2"><label class="btn" style="display:inline-flex;align-items:center">Anderes Video<input type="file" id="ed-vid" accept="video/*" hidden></label><button class="btn" data-ed="viddel">Video entfernen</button></div>'
       :'<label class="btn" style="display:inline-flex;align-items:center">🎬 Video auswählen<input type="file" id="ed-vid" accept="video/*" hidden></label>')+'</div>';
-  h+='<h2 class="sh">Stufen</h2><p class="note" style="margin:0 2px 8px">Von leicht nach schwer. Dosierung so schreiben: „3 × 8–10 pro Bein, 60 s Pause“. Dann zeigt die App die Sätze einzeln und startet die Pause.</p>';
+  h+='<h2 class="sh">Level</h2><p class="note" style="margin:0 2px 8px">Von leicht nach schwer. Dosierung so schreiben: „3 × 8–10 pro Bein, 60 s Pause“. Dann zeigt die App die Sätze einzeln und startet die Pause.</p>';
   o.stufen.forEach(function(z,i){
-    h+='<div class="card ed step"><div class="step-h"><span class="num">'+(i+1)+'</span><b>Stufe '+(i+1)+'</b><div class="mini"><button data-ed="zup" data-i="'+i+'"'+(i===0?' disabled':'')+' aria-label="Stufe nach oben">'+IC.up+'</button><button data-ed="zdown" data-i="'+i+'"'+(i===o.stufen.length-1?' disabled':'')+' aria-label="Stufe nach unten">'+IC.down+'</button><button class="x" data-ed="zdel" data-i="'+i+'" aria-label="Stufe entfernen">'+IC.x+'</button></div></div>';
+    h+='<div class="card ed step"><div class="step-h"><span class="num">'+(i+1)+'</span><b>Level '+(i+1)+'</b><div class="mini"><button data-ed="zup" data-i="'+i+'"'+(i===0?' disabled':'')+' aria-label="Level nach oben">'+IC.up+'</button><button data-ed="zdown" data-i="'+i+'"'+(i===o.stufen.length-1?' disabled':'')+' aria-label="Level nach unten">'+IC.down+'</button><button class="x" data-ed="zdel" data-i="'+i+'" aria-label="Level entfernen">'+IC.x+'</button></div></div>';
     h+='<label class="f">Variante</label><textarea class="as" rows="1" data-b="stufen.'+i+'.0" placeholder="z. B. Frei, 3 s runter">'+esc(z[0])+'</textarea>';
     h+='<label class="f">Dosierung</label><textarea class="as" rows="1" data-b="stufen.'+i+'.1" placeholder="3 × 8–10 pro Bein, 60 s Pause">'+esc(z[1])+'</textarea>';
     h+='<label class="f">Darauf achten</label><textarea class="as" rows="1" data-b="stufen.'+i+'.2">'+esc(z[2])+'</textarea>';
     h+='<label class="f">Steigern, wenn …</label><textarea class="as" rows="1" data-b="stufen.'+i+'.3" placeholder="Zweimal hintereinander 3 × 10 geschafft">'+esc(z[3])+'</textarea>';
     h+='<label class="f">Nur mit Equipment</label><select data-b="stufen.'+i+'.4">'+sel(EQSEL,z[4])+'</select></div>';
   });
-  h+='<div class="addrow one"><button class="btn" data-ed="zadd">+ Stufe</button></div>';
+  h+='<div class="addrow one"><button class="btn" data-ed="zadd">+ Level</button></div>';
   if(id&&EX0[id]&&(CONTENT.exercises||{})[id]) h+='<div class="card danger"><b>Original wiederherstellen</b><p class="note">Setzt die Übung auf die Fassung der App zurück.</p><button class="btn" data-ed="restore">Original wiederherstellen</button></div>';
   if(id&&!EX0[id]) h+='<div class="card danger"><b>Übung löschen</b><p class="note">Geht nur, wenn sie in keiner Einheit mehr steckt.</p><button class="btn red" data-ed="delete">Übung löschen</button></div>';
   return h+edBar();
@@ -803,7 +803,7 @@ function parseImport(txt,asCopy){
   var j; try{j=JSON.parse(txt.slice(a,b+1));}catch(e){throw new Error('Der Code ist unvollständig oder beschädigt. Bitte noch einmal komplett kopieren.');}
   var warn=[], idmap={}, exs={}, ses=[], upd=[], rep=[], canRep=false;
   (j.uebungen||[]).forEach(function(u){
-    if(!u||!u.name||!Array.isArray(u.stufen)||!u.stufen.length){warn.push('Eine Übung ohne Namen oder Stufen wurde übersprungen.');return;}
+    if(!u||!u.name||!Array.isArray(u.stufen)||!u.stufen.length){warn.push('Eine Übung ohne Namen oder Level wurde übersprungen.');return;}
     var key=u.id||u.name, exists=!!(u.id&&EX[u.id]), id;
     if(exists) canRep=true;
     if(exists&&!asCopy){ id=u.id; upd.push(id); }
@@ -813,7 +813,7 @@ function parseImport(txt,asCopy){
       video:u.video,req:EQIMP[String(u.equipment||'').toLowerCase()],kind:u.explosiv?'explo':'',img:[],
       stufen:u.stufen.map(function(z){return [z.variante,z.dosierung,z.achten,z.steigern,EQIMP[String(z.equipment||'').toLowerCase()]];})},exists&&!asCopy?id:null);
     if(exists){ ce.img=(EX[u.id].img||[]).slice(); if(u.video===undefined&&EX[u.id].video) ce.video=EX[u.id].video; }
-    if(!ce.stufen.length){ warn.push('„'+u.name+'“ hat keine Stufe mit Variante und Dosierung und wurde übersprungen.'); var k=upd.indexOf(id); if(k>=0) upd.splice(k,1); delete idmap[key]; return; }
+    if(!ce.stufen.length){ warn.push('„'+u.name+'“ hat kein Level mit Variante und Dosierung und wurde übersprungen.'); var k=upd.indexOf(id); if(k>=0) upd.splice(k,1); delete idmap[key]; return; }
     exs[id]=ce;
   });
   (j.einheiten||[]).forEach(function(e){
@@ -843,7 +843,7 @@ function impResHTML(){
   if(IMP.err) return '<p class="msg err">'+esc(IMP.err)+'</p>';
   var h='<div class="imp-ok"><p class="q">Bereit zum Import</p><ul>';
   IMP.ses.forEach(function(s){var r=IMP.rep.indexOf(s.id)>=0; h+='<li>'+(r?'<b style="color:var(--amber)">Ersetzt</b> Einheit':'Neue Einheit')+': <b>'+s.name+'</b> ('+(s.extra?'Extra-Workout':NEEDS[s.need])+(s.tb?', Tabata '+s.tb.rounds+' × '+s.tb.work+'/'+s.tb.rest+' s':'')+', '+s.steps.length+' Schritte, ca. '+stepsMin(s)+' min)</li>';});
-  Object.keys(IMP.exs).forEach(function(k){var u=IMP.upd.indexOf(k)>=0; h+='<li>'+(u?'<b style="color:var(--amber)">Aktualisiert</b> Übung':'Neue Übung')+': <b>'+IMP.exs[k].name+'</b> ('+IMP.exs[k].stufen.length+' Stufen'+(u&&(IMP.exs[k].img||[]).length?', Fotos bleiben':'')+')</li>';});
+  Object.keys(IMP.exs).forEach(function(k){var u=IMP.upd.indexOf(k)>=0; h+='<li>'+(u?'<b style="color:var(--amber)">Aktualisiert</b> Übung':'Neue Übung')+': <b>'+IMP.exs[k].name+'</b> ('+IMP.exs[k].stufen.length+' Level'+(u&&(IMP.exs[k].img||[]).length?', Fotos bleiben':'')+')</li>';});
   h+='</ul>'+IMP.warn.map(function(w){return '<p class="imp-warn">⚠ '+esc(w)+'</p>';}).join('');
   if(IMP.canRep) h+='<label class="chk" style="font-weight:500"><input type="checkbox" data-impcopy="1"'+(IMP.copy?' checked':'')+'> Als Kopie anlegen (das Original in der App bleibt unverändert)</label>';
   h+='<p class="note">'+(IMP.rep.length?'Ersetzte Einheiten behalten ihren Platz im Plan. ':'')+(IMP.ses.length>IMP.rep.length?'Neue Einheiten kommen ans Ende und sind sofort sichtbar. ':'')+'Logbuch-Einträge der Spieler bleiben erhalten.</p><button class="btn primary" data-impgo="1">Importieren</button></div>';
@@ -907,8 +907,8 @@ VT.addEventListener('click',function(e){
   if(d.tnote&&P){var tx=document.getElementById('c-note').value.trim(); b.disabled=true; saveCoach(P,{note:esc(tx),nt:Date.now()},tx?'Nachricht gespeichert':'Nachricht entfernt'); return;}
   if(d.tnoteclr&&P){b.disabled=true; saveCoach(P,{note:'',nt:Date.now()},'Nachricht entfernt'); return;}
   if(d.tlv&&P){var lv={},ch=0; [].forEach.call(VT.querySelectorAll('select[data-clv]'),function(s){ if(s.value!==s.dataset.cur){lv[s.dataset.clv]=+s.value; ch++;} });
-    if(!ch){toast('Du hast keine Stufe geändert.');return;}
-    b.disabled=true; saveCoach(P,{levels:lv,lt:Date.now()},'Stufen übernommen'); return;}
+    if(!ch){toast('Du hast kein Level geändert.');return;}
+    b.disabled=true; saveCoach(P,{levels:lv,lt:Date.now()},'Level übernommen'); return;}
   if(d.tdel){
     var p=TL.filter(function(x){return x.id===d.tdel;})[0];
     if(!p||!confirm('Profil „'+p.name+'“ wirklich löschen? Das lässt sich nicht rückgängig machen.')) return;
@@ -996,7 +996,7 @@ VT.addEventListener('click',function(e){
     case 'addtxt': o.steps.push({nm:'',ds:'',min:'2'}); break;
     case 'zup': move(o.stufen,i2,-1); break;
     case 'zdown': move(o.stufen,i2,1); break;
-    case 'zdel': if(o.stufen.length<2){toast('Eine Stufe braucht jede Übung.',1);return;} o.stufen.splice(i2,1); break;
+    case 'zdel': if(o.stufen.length<2){toast('Ein Level braucht jede Übung.',1);return;} o.stufen.splice(i2,1); break;
     case 'zadd': var lz=o.stufen[o.stufen.length-1]||[]; o.stufen.push(['',lz[1]||'','','',lz[4]||'']); break;
     case 'imgdel': o.img.splice(i2,1); break;
     case 'imgcrop': recropPhoto(i2); return;
@@ -1018,7 +1018,7 @@ VT.addEventListener('click',function(e){
     case 'save':
       if(ED.kind==='ex'){
         var ce=cleanEx(o,ED.id); if(!ce.name){toast('Bitte gib der Übung einen Namen.',1);return;}
-        if(!ce.stufen.length){toast('Mindestens eine Stufe braucht Variante und Dosierung.',1);return;}
+        if(!ce.stufen.length){toast('Mindestens ein Level braucht Variante und Dosierung.',1);return;}
         var xid=ED.id||newExId(unesc(ce.name)), keepM=ce.img.concat(ce.vid?[ce.vid]:[]), gone=ED.origImg.filter(function(m){return keepM.indexOf(m)<0;}).concat(ED.uploaded.filter(function(m){return keepM.indexOf(m)<0&&ED.origImg.indexOf(m)<0;}));
         var fresh=ED.isNew;
         saveContent(function(c){c.exercises=c.exercises||{}; c.exercises[xid]=ce;},fresh?'Übung angelegt – jetzt in eine Einheit aufnehmen':'Übung gespeichert')
@@ -1224,7 +1224,7 @@ function ampMode(){var m=CONTENT&&CONTENT.ampMode; return m==='hint'||m==='off'?
 function ampOn(){return ampMode()!=='off';}
 function ampHard(){return ampMode()==='on';}
 var A={}, AT=0, AMP=null, AQ={};
-var AMPL={g:['Grün','Beine-Einheiten sind heute möglich.'],y:['Gelb','Heute nur leichte Beine-Einheiten.'],r:['Rot','Heute keine Beine-Einheit.']};
+var AMPL={g:['Grün','Alles möglich.'],y:['Gelb','Nur leichte Beine-Einheiten.'],r:['Rot','Heute keine Beine.']};
 function akey(){return MODE==='player'?lk()+':ampel':null;}
 function loadA(){A={};AT=0; var k=akey(); if(k){try{var o=JSON.parse(localStorage.getItem(k)); if(o&&o.t&&o.A&&Date.now()-o.t<AMP_TTL){A=o.A;AT=o.t;}}catch(e){}} computeAmp();}
 function storeA(){var k=akey(); if(k) try{localStorage.setItem(k,JSON.stringify({t:AT,A:A}));}catch(e){}}
@@ -1253,9 +1253,9 @@ function renderAmpBtn(){
   el.setAttribute('aria-label',c?'Ampel '+AMPL[c][0]+', Infos anzeigen':'Ampel ausfüllen');
   el.innerHTML='<span class="lights" aria-hidden="true"><i class="lr"></i><i class="ly"></i><i class="lg"></i></span><span class="al">'+(c?AMPL[c][0]:'Ampel')+'</span>'+(c?'':'<b class="bang" aria-hidden="true">!</b>');
 }
-function openAmpel(fresh){ if(AMP&&!fresh){openSheet(ampInfoHTML(false));return;} AQ={}; var seen=false; try{seen=!!localStorage.getItem('kst-ampintro');}catch(e){} openSheet(seen?ampQHTML():ampIntroHTML()); }
+function openAmpel(fresh){ if(AMP&&!fresh){openSheet(ampInfoHTML());return;} AQ={}; openSheet(ampQHTML()); }
 var AMPCOL={g:'grün',y:'gelb',r:'rot'};
-/* Welche Farbe macht eine Antwort? Daraus wird die Ampel: die strengste Farbe zählt */
+/* Welche Farbe macht eine Antwort? Die strengste Farbe zählt */
 function aImp(k,v,src){
   if(k==='next') return {h:'r',m:'r','2':'y','3':'g'}[v];
   if(k==='last') return {h:'r',l:'g'}[v]||(src.min?aImp('min',src.min,src):v==='g'?'y':'g');
@@ -1263,37 +1263,22 @@ function aImp(k,v,src){
   if(k==='z'||k==='p') return v==='j'?'r':'g';
   return 'g';
 }
-function ampIntroHTML(){
-  return '<div class="qa amp-intro"><span class="lights big" aria-hidden="true"><i class="lr"></i><i class="ly"></i><i class="lg"></i></span>'+
-    '<h3 class="sh-t">Deine Belastungs-Ampel</h3><p>Nach Spielen und harten Einheiten brauchen deine Beine Erholung. Die Ampel fragt kurz, wie belastet du gerade bist. Dann sagt sie dir, wie hart du heute trainieren darfst.</p>'+
-    '<ul class="amp-legend"><li class="g"><i></i><span><b>Grün</b> Alles möglich, auch harte Beine-Einheiten</span></li><li class="y"><i></i><span><b>Gelb</b> Nur leichte Beine-Einheiten</span></li><li class="r"><i></i><span><b>Rot</b> Heute keine Beine. Oberkörper und Rumpf gehen meistens.</span></li></ul>'+
-    '<p class="note" style="margin:0 0 14px">Du beantwortest 4 oder 5 kurze Fragen. Das Ergebnis gilt eine Stunde.</p>'+
-    '<button class="btn primary" style="width:100%" data-astart="1">Los geht’s</button></div>';
-}
+/* Eine Frage pro Bildschirm, nur Frage und Antworten. Der Punkt an jeder Antwort zeigt ihre Farbe. */
 function ampQHTML(){
   var Q=qList(AQ), idx=0, cur=Q[0];
   for(var i=0;i<Q.length;i++){ if(!AQ[Q[i].k]){cur=Q[i];idx=i;break;} }
-  return '<div class="qa" style="animation-duration:200ms"><p class="kicker"><span>Frage '+(idx+1)+' von '+Q.length+'</span><span class="dots">'+Q.map(function(q,i){return '<i class="'+(i<=idx?'on':'')+'"></i>';}).join('')+'</span></p>'+
-    '<h3 class="sh-t">'+cur.q+'</h3>'+(cur.why?'<p class="aq-why">'+cur.why+'</p>':'')+
+  return '<div class="qa aq2" style="animation-duration:200ms"><div class="aq-top">'+(idx>0?'<button class="ibtn" data-aback="1" aria-label="Vorherige Frage">'+IC.back+'</button>':'<span class="lights" aria-hidden="true"><i class="lr"></i><i class="ly"></i><i class="lg"></i></span>')+
+    '<span class="dots">'+Q.map(function(q,i){return '<i class="'+(i<idx?'on':i===idx?'cur':'')+'"></i>';}).join('')+'</span><span class="aq-n">'+(idx+1)+'/'+Q.length+'</span></div>'+
+    '<h3 class="sh-t">'+cur.q+'</h3>'+
     '<div class="ansgrid">'+cur.o.map(function(o){var tmp={}; for(var k in AQ) tmp[k]=AQ[k]; tmp[cur.k]=o[0]; var c=aImp(cur.k,o[0],tmp);
-      return '<button data-ak="'+cur.k+'" data-av="'+o[0]+'"><span>'+o[1]+'</span><i class="adot '+c+'" aria-label="macht '+AMPCOL[c]+'"></i></button>';}).join('')+'</div>'+
-    '<p class="note aq-leg">Der Punkt zeigt, wie die Antwort wirkt: <span><i class="adot g"></i> grün</span> <span><i class="adot y"></i> gelb</span> <span><i class="adot r"></i> rot</span></p>'+
-    (idx>0?'<button class="lnk" data-aback="1">'+IC.back+'Vorherige Frage</button>':'<button class="lnk" data-aintro="1">Was ist die Ampel?</button>')+'</div>';
+      return '<button data-ak="'+cur.k+'" data-av="'+o[0]+'" class="a-'+c+'"><span>'+o[1]+'</span><i class="adot '+c+'" aria-label="'+AMPCOL[c]+'"></i></button>';}).join('')+'</div></div>';
 }
-function ampFlowHTML(){
-  var Q=qList(A), rows=Q.map(function(q){var o=q.o.filter(function(x){return x[0]===A[q.k];})[0], c=aImp(q.k,A[q.k],A);
-    return '<li class="'+c+(c===AMP.c&&c!=='g'?' key':'')+'"><i class="adot '+c+'"></i><span><small>'+q.s+'</small><b>'+(o?o[1]:'')+'</b></span></li>';}).join('');
-  return '<ol class="aflow">'+rows+'</ol><p class="aflow-arrow" aria-hidden="true">↓</p>';
-}
-function ampInfoHTML(fresh){
-  var c=AMP.c, can=[['Beine intensiv',c==='g'],['Beine leicht',c!=='r'],['Oberkörper & Rumpf',AMP.upper]];
-  return '<div class="'+(fresh?'qa':'')+'"><p class="kicker" style="margin-bottom:8px"><span>So kommt deine Ampel zustande</span></p>'+ampFlowHTML()+
-    '<div class="lamp '+c+'"><span class="lights big" aria-hidden="true"><i class="lr"></i><i class="ly"></i><i class="lg"></i></span><div><h3 class="sh-t" style="margin:0">'+AMPL[c][0]+'</h3><p style="margin:2px 0 0;font-weight:600">'+AMPL[c][1]+'</p></div></div>'+
-    (c!=='g'?'<p class="note" style="margin:10px 0 0">Die strengste Farbe zählt. '+AMP.why.join(' ')+'</p>':'<p class="note" style="margin:10px 0 0">'+AMP.why.join(' ')+'</p>')+
-    '<p class="aq-can-h">Heute möglich</p><ul class="aq-can">'+can.map(function(x){return '<li class="'+(x[1]?'ok':'no')+'"><span>'+(x[1]?IC.check:IC.x)+'</span>'+x[0]+'</li>';}).join('')+'</ul>'+
-    (ampHard()?'':'<p class="note" style="margin:0 0 8px">Dein Trainer hat die Ampel auf „nur Hinweis“ gestellt. Du kannst jede Einheit starten, hör aber auf deinen Körper.</p>')+
-    '<p class="note" style="margin:0 0 16px">Gilt bis '+hhmm(AT+AMP_TTL)+' Uhr. Danach fragt die App neu.</p>'+
-    '<div class="sheet-acts"><button class="btn" data-anew="1">Neu ausfüllen</button><button class="btn primary" data-sclose="1" data-focus1>'+(fresh?'Passende Einheit zeigen':'Schließen')+'</button></div></div>';
+/* Antippen der Ampel oben, wenn sie schon ausgefüllt ist: nur Farbe und neu ausfüllen */
+function ampInfoHTML(){
+  var c=AMP.c;
+  return '<div class="lamp '+c+'"><span class="lights big" aria-hidden="true"><i class="lr"></i><i class="ly"></i><i class="lg"></i></span><div><h3 class="sh-t" style="margin:0">Ampel '+AMPL[c][0]+'</h3><p style="margin:2px 0 0;font-weight:600">'+AMPL[c][1]+'</p></div></div>'+
+    '<p class="note" style="margin:10px 0 16px">Gilt bis '+hhmm(AT+AMP_TTL)+' Uhr.</p>'+
+    '<div class="sheet-acts"><button class="btn" data-anew="1">Neu ausfüllen</button><button class="btn primary" data-sclose="1" data-focus1>OK</button></div>';
 }
 function ampelClick(e){
   var b=e.target.closest('button'); if(!b) return; var d=b.dataset;
@@ -1301,8 +1286,6 @@ function ampelClick(e){
     if(b.classList.contains('chosen')) return;
     b.classList.add('chosen'); setTimeout(function(){ampAnswer(d.ak,d.av);},160); return;
   }
-  if(d.astart){ try{localStorage.setItem('kst-ampintro','1');}catch(x){} setSheet(ampQHTML()); return; }
-  if(d.aintro){ setSheet(ampIntroHTML()); return; }
   if(d.aback){var last=null; qList(AQ).forEach(function(q){if(AQ[q.k]) last=q.k;}); if(last) delete AQ[last]; setSheet(ampQHTML()); return;}
   if(d.anew){AQ={}; setSheet(ampQHTML()); return;}
 }
@@ -1311,8 +1294,12 @@ function ampAnswer(k,v){
   {
     AQ[d.ak]=d.av; if(d.ak==='last'&&(AQ.last==='l'||AQ.last==='h')) delete AQ.min;
     if(qList(AQ).every(function(q){return AQ[q.k];})){
-      A=AQ; AT=Date.now(); storeA(); computeAmp(); renderAmpBtn(); renderTrainTop(); renderSessions();
-      setSheet(ampInfoHTML(true)); if(navigator.vibrate) navigator.vibrate(12);
+      A=AQ; AT=Date.now(); storeA(); computeAmp(); closeSheet(); renderAmpBtn(); renderTrainTop(); renderSessions();
+      if(navigator.vibrate) navigator.vibrate(12); toast('Ampel '+AMPL[AMP.c][0]+' · '+AMPL[AMP.c][1]);
+      var amb=document.getElementById('amp'); if(amb){ amb.classList.remove('pulse'); void amb.offsetWidth; amb.classList.add('pulse'); }
+      var ps=PENDSTART&&ALLSESS[PENDSTART]; PENDSTART=null;
+      if(ps&&AMP.ok(ps)&&!legsBlocked(ps)&&!doneToday(ps.id)){ setTimeout(function(){ var sb=document.querySelector('#sessions [data-start="'+ps.id+'"]'); if(sb) sb.click(); },350); }
+      else window.scrollTo({top:0,behavior:'smooth'});
     } else setSheet(ampQHTML());
     return;
   }
@@ -1333,7 +1320,7 @@ function renderTrainTop(){
     '<div class="wk"><a class="chip fchip" href="#ich" data-gofocus="1"><i></i>'+esc(({basis:'Kraft',explo:'Explosiv'})[S.focus])+'</a><span class="chip"><b>'+wk+'</b> diese Woche</span><span class="chip'+(lw>=2?' full':'')+'"><b>'+lw+'/2</b> Beine</span></div>';
   var c=document.getElementById('ampcta');
   if(!ampOn()) c.innerHTML='';
-  else if(!AMP) c.innerHTML='<button class="card ampcta" data-openamp="1"><span class="lights" aria-hidden="true"><i class="lr"></i><i class="ly"></i><i class="lg"></i></span><span class="tx"><b>'+(ampHard()?'Erst die Ampel ausfüllen':'Ampel ausfüllen (freiwillig)')+'</b><span>Vier kurze Fragen zu deiner Belastung. Dann zeigt dir die App, welche Einheit heute passt.</span></span><span class="go" aria-hidden="true">'+IC.chev+'</span></button>';
+  else if(!AMP) c.innerHTML='<button class="card ampcta" data-openamp="1"><span class="lights" aria-hidden="true"><i class="lr"></i><i class="ly"></i><i class="lg"></i></span><span class="tx"><b>'+(ampHard()?'Erst die Ampel ausfüllen':'Ampel ausfüllen (freiwillig)')+'</b><span>4 kurze Fragen zu deiner Belastung.</span></span><span class="go" aria-hidden="true">'+IC.chev+'</span></button>';
   else c.innerHTML='<button class="ampline '+AMP.c+'" data-openamp="1"><i></i><span class="at"><b>Ampel '+AMPL[AMP.c][0]+'<small>bis '+hhmm(AT+AMP_TTL)+' Uhr</small></b><span>'+AMPL[AMP.c][1]+'</span></span></button>';
 }
 
@@ -1372,7 +1359,7 @@ function planList(s,cur){
     var nm,ds;
     if(st.ex){var e=EX[st.ex],n=(RUN&&RUN.sid===s.id&&RUN.lv[st.ex])||lvl(st.ex),z=STU(st.ex)[n-1];
       nm='<a href="#uebungen" data-goto="'+st.ex+'" style="color:inherit">'+e.name+'</a>'+(e.kind==='explo'?' <small class="eqtag">explosiv</small>':'');
-      ds='Stufe '+n+': '+z[0]+' · '+(TB(s)?s.tb.rounds+' × '+s.tb.work+' s':z[1]);
+      ds='Level '+n+': '+z[0]+' · '+(TB(s)?s.tb.rounds+' × '+s.tb.work+' s':z[1]);
     } else {nm=st.nm; ds=st.ds;}
     h+='<li'+(i===cur?' class="now"':i<cur?' class="past"':'')+'><span class="min">'+stMin(s,st)+' min</span><div><div class="nm">'+nm+'</div><div class="ds">'+ds+'</div></div></li>';
   });
@@ -1384,7 +1371,7 @@ function doneToday(id){return S.log.some(function(x){return x.d===today()&&x.s==
 function legsToday(){return S.log.some(function(x){if(x.d!==today()) return false; var s=ALLSESS[x.s]; var nd=x.need||(s&&s.need); return nd==='g'||nd==='y';});}
 function legsBlocked(s){return (s.need==='g'||s.need==='y')&&(legsWeek()>=2||legsToday());}
 function recommend(L){
-  if(!AMP) return null; var order=AMP.c==='g'?['g','y','o']:AMP.c==='y'?['y','o']:['o'];
+  if(!AMP){ return L.filter(function(s){return !doneToday(s.id)&&!legsBlocked(s);})[0]||L.filter(function(s){return !doneToday(s.id);})[0]||null; } var order=AMP.c==='g'?['g','y','o']:AMP.c==='y'?['y','o']:['o'];
   for(var i=0;i<order.length;i++){
     var f=L.filter(function(s){return s.need===order[i]&&AMP.ok(s)&&!doneToday(s.id)&&!legsBlocked(s);})[0];
     if(f) return f;
@@ -1414,12 +1401,10 @@ function renderSessions(){
   clearInterval(CLK); CLK=null; wake(false); document.body.classList.remove('burn','rest'); document.getElementById('runbar').innerHTML='';
   var all=PSESS(), L=all.filter(function(s){return !s.extra;}), X=all.filter(function(s){return s.extra;}), h='';
   if(!L.length) h='<p class="empty">Dein Trainer hat gerade keine Einheit freigegeben.</p>';
-  else if(!AMP){
-    h='<h2 class="sh">Deine Einheiten</h2>'+L.map(function(s){return sessCard(s,'plain');}).join('');
-  } else {
+  else {
     var r=recommend(L);
     if(r) h+=sessCard(r,'rec');
-    else h+='<div class="card restday"><b>'+(AMP.c==='r'&&!AMP.upper?'Heute ist Pause.':'Für heute passt keine weitere Einheit.')+'</b><span class="note">'+(AMP.c==='r'&&!AMP.upper?'Erholung gehört zum Training. Morgen geht es weiter.':'Stark gemacht. Erholung gehört zum Training.')+'</span></div>';
+    else if(AMP) h+='<div class="card restday"><b>'+(AMP.c==='r'&&!AMP.upper?'Heute ist Pause.':'Für heute passt keine weitere Einheit.')+'</b><span class="note">'+(AMP.c==='r'&&!AMP.upper?'Erholung gehört zum Training. Morgen geht es weiter.':'Stark gemacht. Erholung gehört zum Training.')+'</span></div>';
     var rest=L.filter(function(s){return s!==r;});
     if(rest.length) h+='<h2 class="sh">Weitere Einheiten</h2>'+rest.map(function(s){return sessCard(s,'plain');}).join('');
   }
@@ -1428,11 +1413,11 @@ function renderSessions(){
 }
 
 /* ---------- Laufende Einheit: Schritt für Schritt ----------
-   Jede Übung hat zwei Teile: Erklären (Stufe wählen, so geht's, Aufgabe) und Machen (Satz für Satz).
+   Jede Übung hat zwei Teile: Erklären (Level wählen, so geht's, Aufgabe) und Machen (Satz für Satz).
    Zwei Arten: Wiederholungen (Sätze, Pause läuft von selbst) und Tabata (Zeit: Übung, Pause, Runden).
    Uhr RUN.clk: k = pz (Satzpause) | get (gleich geht's los) | work | rest | gap (Pause zwischen Übungen) | txt (Timer bei freiem Schritt)
    Für den Trainer zählt RUN.act die Zeit, in der die Einheit wirklich offen war (Spieler sehen das nicht). */
-var STAGE={key:'',dir:'fwd',anim:false}, CLK=null, PING=null, LASTTAP=0;
+var PENDSTART=null, STAGE={key:'',dir:'fwd',anim:false}, CLK=null, PING=null, LASTTAP=0;
 function runInfo(){
   var s=ALLSESS[RUN.sid], L=STEPS(s), N=L.length, st=L[RUN.i]||null, o={s:s,L:L,N:N,st:st,tb:TB(s)};
   if(st&&st.ex){ var Ls=STU(st.ex); o.last=lvl(st.ex); if(!RUN.lv[st.ex]) RUN.lv[st.ex]=o.last; o.sl=Math.min(RUN.lv[st.ex],Ls.length); o.z=Ls[o.sl-1]; o.Ls=Ls;
@@ -1454,7 +1439,7 @@ function renderRunTop(){
   var el=document.getElementById('runtop');
   if(!RUN){el.hidden=true; el.innerHTML=''; el.dataset.sid=''; return;}
   var o=runInfo();
-  if(el.dataset.sid!==RUN.sid){el.innerHTML='<div class="rt"><button class="rtc" data-abort="1" aria-label="Einheit beenden">'+IC.x+'</button><div class="rtt"><b></b><span></span></div><button class="rtc" data-steps="1" aria-label="Alle Schritte ansehen">'+IC.list+'</button></div><div class="pbar"><i></i></div>'; el.dataset.sid=RUN.sid;}
+  if(el.dataset.sid!==RUN.sid){el.innerHTML='<div class="rt"><button class="rtc" data-abort="1" aria-label="Einheit beenden">'+IC.x+'</button><div class="rtt"><b></b><span></span></div><span class="rtc-sp" aria-hidden="true"></span></div><div class="pbar"><i></i></div>'; el.dataset.sid=RUN.sid;}
   el.hidden=false;
   el.querySelector('.rtt b').textContent=unesc(o.s.name).replace(/^Einheit \d+: /,'');
   el.querySelector('.rtt span').textContent=RUN.i<o.N?'Schritt '+(RUN.i+1)+' von '+o.N:'Geschafft!';
@@ -1470,83 +1455,74 @@ function taskHTML(o){
   if(o.tb) return '<div class="rv-task"><div><b>'+o.tb.rounds+'</b><span>Runden</span></div><div><b>'+o.tb.work+' s</b><span>so oft wie sauber möglich</span></div><div><b>'+o.tb.rest+' s</b><span>Pause</span></div></div>';
   return '<div class="rv-task"><div><b>'+o.ns+'</b><span>'+(o.ns===1?'Satz':'Sätze')+'</span></div><div><b>'+esc(perSet(o.z[1]))+'</b><span>pro Satz</span></div><div><b>'+(o.ps?fmtT(o.ps):'–')+'</b><span>Pause</span></div></div>';
 }
-/* Stufen als Liste mit Namen: welche, wie viel, und was beim letzten Mal war */
+/* Level als Liste mit Namen: welche, wie viel, und was beim letzten Mal war */
 function lvListHTML(o,sheet){
-  return '<div class="lvlist" role="group" aria-label="Stufe wählen">'+o.Ls.map(function(x,i){var n=i+1, on=o.sl===n;
+  return '<div class="lvlist" role="group" aria-label="Level wählen">'+o.Ls.map(function(x,i){var n=i+1, on=o.sl===n;
     return '<button '+(sheet?'data-tp="rlv='+n+'" data-tp-run="1"':'data-rlv="'+n+'"')+' aria-pressed="'+on+'"><span class="lvn">'+n+'</span><span class="lvt"><b>'+x[0]+(x[4]?' <small class="eqtag">'+(x[4]==='kh'?'Hanteln':'Band')+'</small>':'')+'</b><small>'+(o.tb?'':esc(x[1]))+'</small></span>'+(o.last===n?'<span class="lvm">letztes Mal</span>':'')+'</button>';}).join('')+'</div>'+
-    '<p class="note lvhelp">Zu schwer? Eine Stufe runter. Zu leicht? Eine hoch.'+(o.z[3]?' <b>Eine Stufe höher, wenn:</b> '+o.z[3]:'')+'</p>';
+    '<p class="note lvhelp">Zu schwer? Ein Level runter. Zu leicht? Eine hoch.'+(o.z[3]?' <b>Ein Level höher, wenn:</b> '+o.z[3]:'')+'</p>';
 }
 function howHTML(e,o,open){ return '<details class="how"'+(open?' open':'')+'><summary>Genauer erklärt</summary><p><b>So startest du.</b> '+e.start+'</p>'+
   (e.extra?'<ul>'+e.extra.map(function(a){return '<li>'+a+'</li>';}).join('')+'</ul>':'')+'<p><b>Häufige Fehler</b></p><ul>'+e.fehler.map(function(a){return '<li>'+a+'</li>';}).join('')+'</ul><p><b>Sicherheit.</b> '+e.sicher+'</p>'+videoHTML(e)+'</details>'; }
 function learnHTML(e,o){
-  return '<h3 class="rv-h"><span>1</span>Wähle deine Stufe</h3>'+lvListHTML(o)+
+  return '<h3 class="rv-h"><span>1</span>Wähle dein Level</h3>'+lvListHTML(o)+
     '<h3 class="rv-h"><span>2</span>So geht’s</h3><ol class="rv-steps">'+e.ablauf.map(function(a){return '<li>'+a+'</li>';}).join('')+'</ol>'+
     (e.cues&&e.cues.length?'<div class="rv-cues"><b>Merk dir:</b>'+e.cues.map(function(c){return '<span>'+c+'</span>';}).join('')+'</div>':'')+howHTML(e,o)+
     '<h3 class="rv-h"><span>3</span>Deine Aufgabe</h3>'+taskHTML(o)+(o.z[2]?'<p class="rv-tip"><b>Achte auf:</b> '+o.z[2]+'</p>':'');
 }
 function kgHTML(o,st){ return o.z[4]==='kh'?'<p class="kg rv-kg"><label for="run-kg">Gewicht</label> <input type="number" id="run-kg" min="0" max="40" step="0.5" inputmode="decimal" value="'+(RUN.kg&&RUN.kg[st.ex]!==undefined?RUN.kg[st.ex]:lastKg(st.ex))+'"> kg</p>':''; }
-function lvChip(o){ return '<button class="lvchip" data-lvsheet="1">Stufe '+o.sl+': '+o.z[0]+'<span>ändern</span></button>'; }
+function lvChip(o){ return '<button class="lvchip" data-lvsheet="1">Level '+o.sl+': '+o.z[0]+'<span>ändern</span></button>'; }
+/* Level-Regler: − Level 2 + mit Balken, ohne langen Text. Ändern geht jederzeit, geschaffte Sätze bleiben. */
+function lvStep(o){ var n=o.Ls.length, x=o.Ls[o.sl-1];
+  return '<div class="lvstep" role="group" aria-label="Level"><button class="lvb" data-lvd="-1" aria-label="Level runter"'+(o.sl<=1?' disabled':'')+'>'+IC.minus+'</button>'+
+    '<div class="lvs-m"><b>Level '+o.sl+'</b><span>'+x[0]+(x[4]?' · '+(x[4]==='kh'?'Hanteln':'Band'):'')+'</span><i class="lvbar" aria-hidden="true">'+o.Ls.map(function(_,i){return '<em class="'+(i<o.sl?'on':'')+(o.last===i+1?' last':'')+'"></em>';}).join('')+'</i></div>'+
+    '<button class="lvb" data-lvd="1" aria-label="Level hoch"'+(o.sl>=n?' disabled':'')+'>'+IC.plus+'</button></div>'; }
+function howList(e){ return '<ol class="rv-steps">'+e.ablauf.map(function(a){return '<li>'+a+'</li>';}).join('')+'</ol>'; }
 function renderRun(){
   RUN.sets=RUN.sets||{}; wake(true); if(!PING) pingLoop(true);
   var o=runInfo(), s=o.s, N=o.N, st=o.st, h='', main='', alt='', ph='';
+  /* Aufwärmen und andere freie Schritte: Timer läuft direkt los */
+  if(st&&!st.ex&&!RUN.clk&&RUN.tdone!==RUN.i&&RUN.tauto!==RUN.i){ RUN.tauto=RUN.i; clkSet('txt',(parseInt(st.min,10)||1)*60,0); }
   var c=RUN.clk; if(c&&c.hold==null&&clkLeft(c)<=0&&c.k!=='txt'){ clkDone(true); return; }
-  var key=RUN.sid+'|'+RUN.i+'|'+(o.go?'g':'l')+'|'+(o.tb?'':(o.done||0)+'|'+(c&&c.k==='pz'?'p':'s'));
+  var key=RUN.sid+'|'+RUN.i+'|'+(o.tb?'':(o.done||0)+'|'+(c&&c.k==='pz'?'p':'s'));
   if(STAGE.key!==key){ var pi=STAGE.key?+STAGE.key.split('|')[1]:-1; STAGE.dir=RUN.i<pi?'back':'fwd'; STAGE.anim=true; STAGE.key=key; } else STAGE.anim=false;
   var held=c&&c.hold!=null;
   if(RUN.i>=N){
-    h='<div class="card run rv"><div class="done-hero'+(STAGE.anim?' play':'')+'"><div class="badge"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="disc" cx="38" cy="38" r="36"/><path class="tick" d="M23 39.5l10 10 20-22"/></svg><span class="ringfx"></span></div><h3>Geschafft!</h3></div><ul class="units">';
-    o.L.forEach(function(x){ if(!x.ex) return; var n=RUN.lv[x.ex]||lvl(x.ex);
-      h+='<li><span class="ok">✓</span><span>'+EX[x.ex].name+' · Stufe '+n+(RUN.kg&&RUN.kg[x.ex]&&STU(x.ex)[n-1][4]==='kh'?' · '+String(RUN.kg[x.ex]).replace('.',',')+' kg':'')+'</span></li>';});
-    h+='</ul><p class="q" style="margin-top:14px">Hattest du Schmerzen?</p><div class="seg big2"><button data-rpain="1" aria-pressed="'+(RUN.pain===true)+'">Ja</button><button data-rpain="0" aria-pressed="'+(RUN.pain===false)+'">Nein</button></div>'+
-      (RUN.pain===true?'<label class="f" for="run-pn">Was tut weh? (freiwillig)</label><textarea id="run-pn" maxlength="300" placeholder="z. B. rechtes Knie beim Split Squat">'+esc(RUN.painNote||'')+'</textarea><p class="note">Dein Trainer sieht den Text. Sag ihm trotzdem Bescheid und mach erst weiter, wenn es geklärt ist.</p>':'')+'</div>';
-    main='<button class="btn primary" data-finish="1"'+(RUN.pain===undefined?' disabled':'')+'>Einheit speichern</button>';
+    h='<div class="card run rv"><div class="done-hero'+(STAGE.anim?' play':'')+'"><div class="badge"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="disc" cx="38" cy="38" r="36"/><path class="tick" d="M23 39.5l10 10 20-22"/></svg><span class="ringfx"></span></div><h3>Geschafft!</h3></div>'+
+      '<p class="q" style="margin-top:6px">Hattest du Schmerzen?</p><div class="seg big2"><button data-rpain="1" aria-pressed="'+(RUN.pain===true)+'">Ja</button><button data-rpain="0" aria-pressed="'+(RUN.pain===false)+'">Nein</button></div>'+
+      (RUN.pain===true?'<label class="f" for="run-pn">Was tut weh? (freiwillig)</label><textarea id="run-pn" maxlength="300" placeholder="z. B. rechtes Knie">'+esc(RUN.painNote||'')+'</textarea><p class="note">Sag deinem Trainer Bescheid.</p>':'')+'</div>';
+    main='<button class="btn primary" data-finish="1"'+(RUN.pain===undefined?' disabled':'')+'>Speichern</button>';
   } else if(!st.ex){
-    var tl=(parseInt(st.min,10)||1)*60, tdone=RUN.tdone===RUN.i, run=c&&c.k==='txt';
-    h='<div class="card run rv rv-txt"><p class="rv-k">'+(RUN.i===0?'Los geht’s':'Schritt '+(RUN.i+1))+'</p><h2 class="rv-n">'+st.nm+'</h2>'+
-      (run?ringHTML(c,'go'):'<p class="rv-time">'+(tdone?'Zeit um ✓':fmtT(tl)+' min')+'</p>')+
-      (st.ds?'<p class="rv-ds">'+nl2br(st.ds)+'</p>':'')+
-      (RUN.i===0&&(s.where||s.tip)?'<div class="tipbox">'+(s.where?'<b>Ort und Material:</b> '+s.where+'<br>':'')+(s.tip||'')+'</div>':'')+'</div>';
-    var nx=RUN.i===N-1?'Fertig':'Weiter';
-    if(run){ main=held?'<button class="btn primary" data-clkgo="1">Fortsetzen</button>':'<button class="btn primary hold" data-clkhold="1">'+IC.pause+'Anhalten</button>'; alt='<button class="rbs" data-next="1">'+IC.check+(RUN.i===N-1?'Fertig':'Nächster Schritt')+'</button>'; ph=held?'':'go'; }
-    else if(tdone){ main='<button class="btn primary go" data-next="1">'+nx+'</button>'; }
-    else { main='<button class="btn primary" data-tstart="1">Timer starten</button>'; alt='<button class="rbs" data-next="1">'+nx+' ohne Timer</button>'; }
-  } else if(!o.go){
-    /* Teil 1: Erklären */
-    var e0=EX[st.ex], x0=exCount(o);
-    h='<div class="card run rv rv-learn"><p class="rv-k">Übung '+x0[0]+' von '+x0[1]+(o.tb?' · Tabata':'')+'</p><h2 class="rv-n">'+e0.name+'</h2>'+exMedia(st.ex,o.z&&o.z[4],o.sl)+learnHTML(e0,o)+kgHTML(o,st)+'</div>';
-    main='<button class="btn primary" data-'+(o.tb?'tbgo':'go')+'="1">'+(o.tb?'Start':'Verstanden, los geht’s')+'</button>';
-  } else if(o.tb){
-    var e=EX[st.ex], tb=o.tb, k=c?c.k:'ready', ex=exCount(o);
-    var lab={ready:'Bereit?',get:'Gleich geht’s los',work:'Los!',rest:'Pause',gap:'Kurze Pause'}[k]||'';
-    h='<div class="card run rv rv-tb '+k+'"><p class="rv-k">Übung '+ex[0]+' von '+ex[1]+' · Tabata</p><h2 class="rv-n">'+e.name+'</h2>'+lvChip(o);
-    if(k==='ready'){
-      h+=exMedia(st.ex,o.z&&o.z[4],o.sl)+taskHTML(o);
-      main='<button class="btn primary" data-tbgo="1">Start</button>';
-    } else {
-      h+='<p class="rv-ph '+k+'">'+(held?'Angehalten':lab)+'</p>'+ringHTML(c,k)+dotsHTML(tb.rounds,o.done,'rounds')+
-        '<p class="rv-rd">'+(k==='work'?'Runde '+(c.r+1)+' von '+tb.rounds:k==='rest'?'Gleich Runde '+(c.r+2)+' von '+tb.rounds:tb.rounds+' Runden à '+tb.work+' s')+'</p>';
-      if(k==='work') h+=exMedia(st.ex,o.z&&o.z[4],o.sl);
-      main=held?'<button class="btn primary" data-clkgo="1">Fortsetzen</button>':'<button class="btn primary hold" data-clkhold="1">'+IC.pause+'Anhalten</button>';
-      alt='<button class="rbs" data-clkskip="1">Überspringen</button>';
-      ph=held?'':(k==='work'?'go':'rest');
-    }
-    h+='<p class="rv-tip"><b>Achte auf:</b> '+o.z[2]+'</p>'+kgHTML(o,st)+'</div>';
-    if(!alt) alt='<button class="rbs" data-explain="1">So geht’s</button>';
+    var tdone=RUN.tdone===RUN.i, run=c&&c.k==='txt';
+    h='<div class="card run rv rv-txt"><h2 class="rv-n">'+st.nm+'</h2>'+(run?ringHTML(c,'go'):'<p class="rv-time">'+(tdone?'Zeit um ✓':fmtT((parseInt(st.min,10)||1)*60))+'</p>')+
+      (st.ds?'<p class="rv-ds">'+nl2br(st.ds)+'</p>':'')+(RUN.i===0&&s.where?'<p class="note" style="margin:10px 0 0">'+s.where+'</p>':'')+'</div>';
+    main='<button class="btn primary'+(tdone?' go':'')+'" data-next="1">'+(RUN.i===N-1?'Fertig':'Weiter')+'</button>';
+    if(run) alt=held?'<button class="rbs" data-clkgo="1">Fortsetzen</button>':'<button class="rbs" data-clkhold="1">'+IC.pause+'Anhalten</button>';
+    else if(!tdone) alt='<button class="rbs" data-tstart="1">Timer starten</button>';
+    ph=run&&!held?'go':'';
   } else if(c&&c.k==='pz'){
     h='<div class="card run rv pause"><p class="rv-ph rest">Pause</p>'+ringHTML(c,'rest')+dotsHTML(o.ns,o.done)+
-      '<p class="rv-next">Gleich: Satz '+(o.done+1)+' von '+o.ns+'</p><p class="note" style="margin:2px 0 0">'+EX[st.ex].name+' · '+esc(perSet(o.z[1]))+'</p></div>';
+      '<p class="rv-next">Gleich: Satz '+(o.done+1)+' von '+o.ns+'</p></div>';
     main='<button class="btn primary" data-clkskip="1">Pause überspringen</button>'; ph='rest';
   } else {
-    /* Teil 2: Machen, Satz für Satz */
-    var e2=EX[st.ex], ex2=exCount(o);
-    h='<div class="card run rv"><p class="rv-k">Übung '+ex2[0]+' von '+ex2[1]+'</p><h2 class="rv-n">'+e2.name+'</h2>'+lvChip(o)+exMedia(st.ex,o.z&&o.z[4],o.sl)+
-      '<div class="rv-big">'+(o.ns>1?'<small class="rv-set">Satz '+(o.done+1)+' von '+o.ns+'</small>':'')+'<b>'+esc(perSet(o.z[1]))+'</b>'+(o.ns>1?dotsHTML(o.ns,o.done):'')+'</div>'+
-      '<p class="rv-tip"><b>Achte auf:</b> '+o.z[2]+'</p>'+kgHTML(o,st)+(o.ps&&o.done+1<o.ns?'<p class="sp-p">Danach '+fmtT(o.ps)+' Pause, die Uhr läuft von selbst</p>':'')+'</div>';
-    main='<button class="btn primary" data-setdone="1">'+(o.ns>1?'Satz '+(o.done+1)+' geschafft':'Geschafft')+'</button>'; ph='go';
-    alt='<button class="rbs" data-explain="1">So geht’s</button>';
+    var e=EX[st.ex], ex=exCount(o), tb=o.tb, k=tb?(c?c.k:'ready'):'';
+    h='<div class="card run rv'+(tb?' rv-tb '+k:'')+'"><p class="rv-k">Übung '+ex[0]+' von '+ex[1]+'</p><h2 class="rv-n">'+e.name+'</h2>';
+    if(tb&&k!=='ready'){
+      var lab={get:'Gleich geht’s los',work:'Los!',rest:'Pause',gap:'Kurze Pause'}[k]||'';
+      h+='<p class="rv-ph '+k+'">'+(held?'Angehalten':lab)+'</p>'+ringHTML(c,k)+dotsHTML(tb.rounds,o.done,'rounds')+
+        '<p class="rv-rd">'+(k==='work'?'Runde '+(c.r+1)+' von '+tb.rounds:k==='rest'?'Gleich Runde '+(c.r+2):tb.rounds+' × '+tb.work+' s')+'</p>';
+      main=held?'<button class="btn primary" data-clkgo="1">Fortsetzen</button>':'<button class="btn primary hold" data-clkhold="1">'+IC.pause+'Anhalten</button>';
+      alt='<button class="rbs" data-clkskip="1">Überspringen</button>'; ph=held?'':(k==='work'?'go':'rest');
+    } else if(tb){
+      h+='<div class="rv-big"><b>'+tb.rounds+' × '+tb.work+' s</b><small>so oft wie sauber möglich · '+tb.rest+' s Pause</small></div>';
+      main='<button class="btn primary" data-tbgo="1">Start</button>';
+    } else {
+      h+='<div class="rv-big">'+(o.ns>1?'<small class="rv-set">Satz '+(o.done+1)+' von '+o.ns+'</small>':'')+'<b>'+esc(perSet(o.z[1]))+'</b>'+(o.ns>1?dotsHTML(o.ns,o.done):'')+'</div>';
+      main='<button class="btn primary" data-setdone="1">'+(o.ns>1?'Satz '+(o.done+1)+' geschafft':'Geschafft')+'</button>'; ph='go';
+    }
+    h+=exMedia(st.ex,o.z&&o.z[4],o.sl)+howList(e)+(o.z[2]?'<p class="rv-tip"><b>Achte auf:</b> '+o.z[2]+'</p>':'')+kgHTML(o,st)+lvStep(o)+'</div>';
   }
   document.getElementById('sessions').innerHTML='<div class="'+(STAGE.anim?'stage'+(STAGE.dir==='back'?' back':''):'')+'">'+h+'</div>';
-  var canBack=RUN.i>0||o.done>0||!!c||(st&&st.ex&&o.go);
+  var canBack=RUN.i>0||o.done>0||!!(c&&c.k!=='txt');
   document.getElementById('runbar').innerHTML='<div class="rb-main">'+main+'</div><div class="rb-sub"><button class="rbs" data-back="1"'+(canBack?'':' disabled')+'>'+IC.back+'Zurück</button>'+alt+'</div>';
   renderRunTop(); loadVids();
   clearInterval(CLK); CLK=null; if(c&&c.hold==null) CLK=setInterval(clkTick,200);
@@ -1581,15 +1557,18 @@ function exDone(o){ RUN.clk=null; RUN.i++; saveRun(); renderRun(); window.scroll
 function onRunClick(e){
   var a=e.target.closest('a[data-goto]'); if(a){pendingOpen=a.dataset.goto; return;}
   var b=e.target.closest('button'); if(!b||b.disabled) return; var d=b.dataset;
-  if(d.start){ var ss=ALLSESS[d.start]; if(!AMP&&ampHard()&&!(ss&&ss.extra)){openAmpel(true);return;} ensureAudio(); var n0=Date.now(); RUN={sid:d.start,i:0,lv:{},sets:{},go:{},t0:n0,ts:n0,act:0,skp:0}; STAGE.key=''; saveRun(); NAVFX='fwd'; renderSessions(); window.scrollTo(0,0); return; }
+  if(d.start){ var ss=ALLSESS[d.start]; if(!AMP&&ampHard()&&!(ss&&ss.extra)){PENDSTART=d.start; openAmpel(true);return;} ensureAudio(); var n0=Date.now(); RUN={sid:d.start,i:0,lv:{},sets:{},go:{},t0:n0,ts:n0,act:0,skp:0}; STAGE.key=''; saveRun(); NAVFX='fwd'; renderSessions(); window.scrollTo(0,0); return; }
   if(!RUN) return;
   runPing();
   var o=runInfo(), st=o.st, now=Date.now();
   /* Doppeltipp-Schutz: ein zweiter Tipp direkt danach zählt nicht als weiterer Satz */
-  if((d.setdone||d.next||d.go||d.tbgo||d.clkskip)&&now-LASTTAP<650) return;
-  if(d.setdone||d.next||d.go||d.tbgo||d.clkskip) LASTTAP=now;
+  /* Schutz gegen Doppeltipp: zwei Tipps auf den Hauptknopf innerhalb von 220 ms zählen als einer.
+     So landet ein doppelter Tipp nicht auf dem nächsten Knopf, ein normaler Tipp kommt aber immer durch. */
+  var isMain=!!(d.setdone||d.next||d.go||d.tbgo||d.clkskip||d.finish);
+  if(isMain&&now-LASTTAP<220) return;
+  if(isMain) LASTTAP=now;
   if(d.steps){ openSheet('<h3 class="sh-t">'+o.s.name.replace(/^Einheit (\d+): /,'')+'</h3><p class="note" style="margin:-6px 0 6px">Schritt '+Math.min(RUN.i+1,o.N)+' von '+o.N+'</p><div class="sheet-scroll">'+planList(o.s,RUN.i)+'</div><button class="btn primary" style="width:100%;margin-top:12px" data-sclose="1" data-focus1>Weiter trainieren</button>'); return; }
-  if(d.lvsheet&&st&&st.ex){ openSheet('<h3 class="sh-t">Stufe wählen</h3><p class="note" style="margin:-6px 0 10px">'+EX[st.ex].name+'. Schon geschaffte Sätze bleiben gezählt.</p><div class="sheet-scroll run-lv">'+lvListHTML(o,true)+'</div><button class="btn" style="width:100%;margin-top:12px" data-sclose="1" data-focus1>Abbrechen</button>'); return; }
+  if(d.lvsheet&&st&&st.ex){ openSheet('<h3 class="sh-t">Level wählen</h3><p class="note" style="margin:-6px 0 10px">'+EX[st.ex].name+'. Schon geschaffte Sätze bleiben gezählt.</p><div class="sheet-scroll run-lv">'+lvListHTML(o,true)+'</div><button class="btn" style="width:100%;margin-top:12px" data-sclose="1" data-focus1>Abbrechen</button>'); return; }
   if(d.explain&&st&&st.ex){ var ee=EX[st.ex]; openSheet('<h3 class="sh-t">'+ee.name+'</h3><div class="sheet-scroll"><ol class="rv-steps">'+ee.ablauf.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+(ee.cues&&ee.cues.length?'<div class="rv-cues"><b>Merk dir:</b>'+ee.cues.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>':'')+howHTML(ee,o,true)+'</div><button class="btn primary" style="width:100%;margin-top:12px" data-sclose="1" data-focus1>Weiter trainieren</button>'); return; }
   if(d.abort){ var hc=RUN.clk&&RUN.clk.hold==null; if(hc) RUN.clk.hold=clkLeft(RUN.clk); renderRun();
     askSheet('Einheit beenden?','Was du in dieser Einheit gemacht hast, wird nicht gespeichert.','Beenden','Weiter trainieren',function(){ clearInterval(CLK); CLK=null; pingLoop(false); RUN=null; saveRun(); NAVFX='back'; renderSessions(); window.scrollTo(0,0); }); return; }
@@ -1600,26 +1579,24 @@ function onRunClick(e){
     RUN.sets[st.ex]=o.done+1; if(navigator.vibrate) navigator.vibrate(10);
     if(RUN.sets[st.ex]<o.ns){ if(o.ps) clkSet('pz',o.ps); else RUN.clk=null; } else { RUN.clk=null; RUN.i++; }
     saveRun(); renderRun(); window.scrollTo(0,0); return; }
-  if(d.tbgo&&o.tb){ RUN.go[st.ex]=1; RUN.sets[st.ex]=0; clkSet('get',5,0); saveRun(); renderRun(); window.scrollTo(0,0); return; }
+  if(d.tbgo&&o.tb){ RUN.go[st.ex]=1; RUN.sets[st.ex]=0; clkSet('get',5,0); saveRun(); renderRun(); return; }
   if(d.tstart){ clkSet('txt',(parseInt(st.min,10)||1)*60,0); saveRun(); renderRun(); return; }
   if(d.clkhold&&RUN.clk){ RUN.clk.hold=Math.max(0,clkLeft(RUN.clk)); saveRun(); renderRun(); return; }
   if(d.clkgo&&RUN.clk){ RUN.clk.end=Date.now()+RUN.clk.hold*1000; RUN.clk.hold=null; saveRun(); renderRun(); return; }
   if(d.clkskip&&RUN.clk){ if(RUN.clk.k==='pz'||RUN.clk.k==='rest'||RUN.clk.k==='gap') RUN.skp=(RUN.skp||0)+1; clkDone(true); return; }
+  if(d.lvd&&st&&st.ex){ var nl=Math.min(Math.max(o.sl+(+d.lvd),1),o.Ls.length); if(nl===o.sl) return; d={rlv:String(nl)}; if(navigator.vibrate) navigator.vibrate(8); }
   if(d.rlv&&st&&st.ex){
-    /* Stufe wechseln: geschaffte Sätze bleiben, nichts wird zurückgesetzt */
+    /* Level wechseln: geschaffte Sätze bleiben, nichts wird zurückgesetzt */
     RUN.lv[st.ex]=+d.rlv; var o2=runInfo();
-    if(!o.tb&&o2.go&&o2.done>=o2.ns){ RUN.sets[st.ex]=o2.ns; toast('Übung geschafft'); exDone(o2); return; }
-    if(o2.go&&o2.sl!==o.sl) toast('Stufe '+o2.sl+': '+o2.z[0]);
+    if(!o.tb&&o2.done>0&&o2.done>=o2.ns){ RUN.sets[st.ex]=o2.ns; toast('Übung geschafft'); exDone(o2); return; }
     saveRun(); renderRun(); return; }
   if(d.rpain){RUN.pain=d.rpain==='1'; saveRun(); renderRun(); return;}
-  if(d.next){RUN.clk=null; RUN.i++; saveRun(); renderRun(); window.scrollTo(0,0); return;}
+  if(d.next){RUN.clk=null; if(st&&!st.ex) RUN.tdone=RUN.i; RUN.i++; saveRun(); renderRun(); window.scrollTo(0,0); return;}
   if(d.back){
     var c=RUN.clk;
     if(st&&st.ex&&!o.tb&&(c||o.done>0)){ RUN.clk=null; RUN.sets[st.ex]=Math.max(0,o.done-1); }
     else if(st&&st.ex&&o.tb&&(c||o.done>0)){ RUN.clk=null; RUN.sets[st.ex]=0; }
-    else if(st&&st.ex&&o.go){ RUN.go[st.ex]=0; }
-    else if(st&&!st.ex&&c){ RUN.clk=null; }
-    else { RUN.clk=null; if(RUN.i>0) RUN.i--; var pst=STEPS(o.s)[RUN.i]; if(pst&&pst.ex){ RUN.sets[pst.ex]=0; RUN.go[pst.ex]=0; } if(RUN.tdone===RUN.i) RUN.tdone=null; window.scrollTo(0,0); }
+    else { RUN.clk=null; if(RUN.i>0) RUN.i--; var pst=STEPS(o.s)[RUN.i]; if(pst&&pst.ex){ RUN.sets[pst.ex]=0; RUN.go[pst.ex]=0; } RUN.tdone=null; RUN.tauto=null; window.scrollTo(0,0); }
     saveRun(); renderRun(); return; }
   if(d.finish){
     var items=[];
@@ -1643,16 +1620,16 @@ var EXQ='';
 function renderEx(){
   var h='', q=EXQ.trim().toLowerCase();
   areaEx().filter(function(id){return !q||unesc(EX[id].name).toLowerCase().indexOf(q)>=0||unesc(EX[id].typ||'').toLowerCase().indexOf(q)>=0;}).forEach(function(id){var e=EX[id],n=lvl(id);
-    h+='<details class="ex" id="x-'+id+'"><summary><h3>'+e.name+'<span class="typ">'+(e.typ||'')+'</span></h3><span class="lvl">Stufe '+n+'</span></summary>';
+    h+='<details class="ex" id="x-'+id+'"><summary><h3>'+e.name+'<span class="typ">'+(e.typ||'')+'</span></h3><span class="lvl">Level '+n+'</span></summary>';
     h+=exMedia(id)+'<p>'+e.ziel+'</p>'+videoHTML(e);
     h+='<details class="how"><summary>Ausführung</summary><p><b>Ausgangsposition.</b> '+e.start+'</p><ol>'+e.ablauf.map(function(a){return '<li>'+a+'</li>';}).join('')+'</ol>'+
        (e.extra?'<ul>'+e.extra.map(function(a){return '<li>'+a+'</li>';}).join('')+'</ul>':'')+
        '<div class="cues">'+e.cues.map(function(c){return '<span>'+c+'</span>';}).join('')+'</div><p><b>Häufige Fehler</b></p><ul>'+e.fehler.map(function(a){return '<li>'+a+'</li>';}).join('')+'</ul><p><b>Sicherheit.</b> '+e.sicher+'</p></details>';
-    h+='<details class="how"><summary>Stufen</summary>';
-    if(!(e.img||[]).length) STU(id).forEach(function(z,i){ var sk=SK[id+'_s'+(i+1)]||(z[4]&&SK[id+'_'+z[4]]); if(sk) h+='<p class="note" style="margin:0"><b>Stufe '+(i+1)+':</b> '+z[0]+'</p><div class="fig">'+sk+'</div>'; });
-    h+='<div class="scroll"><table class="mx"><tr><th>Stufe</th><th>Variante</th><th>Dosierung</th><th>Darauf achten</th><th>Steigern, wenn …</th></tr>';
+    h+='<details class="how"><summary>Level</summary>';
+    if(!(e.img||[]).length) STU(id).forEach(function(z,i){ var sk=SK[id+'_s'+(i+1)]||(z[4]&&SK[id+'_'+z[4]]); if(sk) h+='<p class="note" style="margin:0"><b>Level '+(i+1)+':</b> '+z[0]+'</p><div class="fig">'+sk+'</div>'; });
+    h+='<div class="scroll"><table class="mx"><tr><th>Level</th><th>Variante</th><th>Dosierung</th><th>Darauf achten</th><th>Steigern, wenn …</th></tr>';
     STU(id).forEach(function(z,i){h+='<tr'+(i+1===n?' class="cur"':'')+'><td>'+(i+1)+'</td><td>'+z[0]+(z[4]?' <small class="eqtag">'+EQN[z[4]]+'</small>':'')+'</td><td>'+z[1]+'</td><td>'+z[2]+'</td><td>'+z[3]+'</td></tr>';});
-    h+='</table></div><div class="pick"><b>Meine Stufe:</b>';
+    h+='</table></div><div class="pick"><b>Mein Level:</b>';
     STU(id).forEach(function(z,i){h+='<button data-lv="'+id+'|'+(i+1)+'" aria-pressed="'+(i+1===n)+'">'+(i+1)+'</button>';});
     h+='</div></details></details>';
   });
@@ -1666,7 +1643,7 @@ function renderEx(){
 document.getElementById('exq').addEventListener('input',function(e){EXQ=e.target.value;renderEx();});
 document.getElementById('exlist').addEventListener('click',function(e){
   var b=e.target.closest('button[data-lv]'); if(!b) return; var p=b.dataset.lv.split('|');
-  S.levels[p[0]]=+p[1]; save(); renderEx(); renderSessions(); toast('Stufe '+p[1]+' gemerkt');
+  S.levels[p[0]]=+p[1]; save(); renderEx(); renderSessions(); toast('Level '+p[1]+' gemerkt');
 });
 
 /* ---------- Logbuch ---------- */
@@ -1697,8 +1674,8 @@ function entryHTML(x,i,compact){ var s=ALLSESS[x.s], h='<div class="entry'+(comp
   if(compact){ return h+'<p class="note" style="margin:2px 0 0">'+(x.items||[]).filter(function(it){return EX[it.ex];}).map(function(it){return exName(it.ex)+' '+it.st;}).join(' · ')+'</p></div>'; }
   h+='<ul>';
   (x.items||[]).forEach(function(it,j){ if(!EX[it.ex]) return;
-    h+='<li>'+EX[it.ex].name+' (Stufe '+it.st+(it.kg?', '+String(it.kg).replace('.',',')+' kg':'')+')'+(it.t?' <span class="rec '+it.r+'">'+it.t+'</span>':'');
-    if(it.to&&!it.done) h+=' <button class="btn" style="padding:3px 10px;font-size:.85rem" data-apply="'+i+'|'+j+'">Stufe '+it.to+' übernehmen</button>';
+    h+='<li>'+EX[it.ex].name+' (Level '+it.st+(it.kg?', '+String(it.kg).replace('.',',')+' kg':'')+')'+(it.t?' <span class="rec '+it.r+'">'+it.t+'</span>':'');
+    if(it.to&&!it.done) h+=' <button class="btn" style="padding:3px 10px;font-size:.85rem" data-apply="'+i+'|'+j+'">Level '+it.to+' übernehmen</button>';
     if(it.done) h+=' <span class="applied">übernommen</span>';
     h+='</li>'; });
   return h+'</ul></div>';

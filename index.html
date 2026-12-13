@@ -993,7 +993,7 @@ body.running main{padding-bottom:150px}
 #run-pn{min-height:70px}
 
 
-/* Stufe direkt antippen */
+/* Level direkt antippen */
 .lvrow{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
 .lvl-l{font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
 .lvseg{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
@@ -1450,7 +1450,7 @@ body.running main{padding-bottom:160px}
 .aq-can li.no{color:var(--ink2)}
 .aq-can .ic{width:16px;height:16px;stroke-width:2.8}
 .ampmode button{font-size:.9rem}
-/* ===== Dezember II: Erklären → Machen, Stufenliste, Videos, Challenge-Ziel, Trainingsdauer ===== */
+/* ===== Dezember II: Erklären → Machen, Levelliste, Videos, Challenge-Ziel, Trainingsdauer ===== */
 .rv-learn{text-align:left}
 .rv-learn .rv-k,.rv-learn .rv-n{text-align:center}
 .rv-h{display:flex;align-items:center;gap:10px;margin:20px 0 10px;font:800 1.1rem/1.2 var(--font-round)}
@@ -1539,6 +1539,40 @@ body.running #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)}
 .me .who span{white-space:normal;overflow:visible}
 .me .who b{overflow-wrap:anywhere}
 #clip-s{width:100%;margin:6px 0 0}
+/* ===== Dezember III: Level-Regler, schlanke Ampel ===== */
+.lvstep{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:10px;border-radius:20px;background:var(--fill)}
+.lvb{flex:none;width:52px;height:52px;border-radius:50%;border:none;background:var(--card);color:var(--accent);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:transform var(--d-press) var(--ease-out)}
+.lvb:active{transform:scale(.92)}
+.lvb:disabled{opacity:.35;cursor:default}
+.lvb .ic{width:24px;height:24px;stroke-width:2.8}
+.lvs-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.lvs-m b{font:800 1.2rem/1.1 var(--font-round)}
+.lvs-m span{font-size:.82rem;color:var(--ink2);line-height:1.25;overflow-wrap:anywhere}
+.lvbar{display:flex;gap:4px;width:100%;max-width:170px;margin-top:4px}
+.lvbar em{flex:1;height:6px;border-radius:3px;background:var(--fill2);position:relative}
+.lvbar em.on{background:var(--accent)}
+.lvbar em.last::after{content:"";position:absolute;left:50%;top:-6px;width:4px;height:4px;border-radius:50%;background:var(--ink2);transform:translateX(-50%)}
+.rv .rv-steps{margin-top:12px}
+.rv .rv-steps li{font-size:.95rem;padding:8px 10px 8px 42px}
+.rv .rv-steps li::before{left:10px;top:8px}
+.rtc-sp{width:40px;flex:none}
+/* Ampel: nur Frage und Antworten */
+.aq-top{display:flex;align-items:center;gap:12px;margin:0 0 14px;min-height:40px}
+.aq-top .lights{transform:scale(.8);transform-origin:left center}
+.aq-top .dots{flex:1;display:flex;gap:6px;justify-content:center}
+.aq-top .dots i{width:26px;height:6px;border-radius:3px;background:var(--fill2)}
+.aq-top .dots i.on{background:var(--ink2)}.aq-top .dots i.cur{background:var(--accent)}
+.aq-n{font:700 .85rem var(--font);color:var(--ink2);min-width:28px;text-align:right}
+.aq2 .sh-t{font-size:1.35rem;line-height:1.25;margin:0 0 16px}
+.aq2 .ansgrid button{min-height:64px;font-size:1.05rem;font-weight:700;border-left:5px solid var(--rc,transparent)}
+.aq2 .ansgrid button.a-g{--rc:var(--ok)}.aq2 .ansgrid button.a-y{--rc:var(--warn)}.aq2 .ansgrid button.a-r{--rc:var(--bad)}
+.aq2 .ansgrid .adot{display:none}
+#amp.pulse{animation:amppulse 700ms var(--ease-out)}
+@keyframes amppulse{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+/* Challenge Trainer: Platz, Name, Wert, Haken */
+.chres-l .crn{flex:none;width:24px;font:800 .9rem var(--font-round);color:var(--ink2);text-align:right}
+.chres-l .cri:empty{background:none}
+.chres-l li.ok .cri{order:4}
 /* Weniger Bewegung: alles aus, Endzustände bleiben */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -1658,9 +1692,9 @@ body.running #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)}
     
     <p class="q" style="margin-top:16px">Wann steigere ich?</p>
     <div class="rules" style="margin-top:8px">
-      <div class="up"><b>Eine Stufe höher</b>Du schaffst zweimal hintereinander, was unter „Nächste Stufe“ steht.</div>
-      <div class="keep"><b>Stufe halten</b>Du schaffst die Vorgabe, aber noch nicht die obere Zahl in allen Sätzen.</div>
-      <div class="down"><b>Eine Stufe zurück</b>Du schaffst die untere Wiederholungszahl nicht.</div>
+      <div class="up"><b>Ein Level höher</b>Du schaffst zweimal hintereinander, was unter „Nächstes Level“ steht.</div>
+      <div class="keep"><b>Level halten</b>Du schaffst die Vorgabe, aber noch nicht die obere Zahl in allen Sätzen.</div>
+      <div class="down"><b>Ein Level zurück</b>Du schaffst die untere Wiederholungszahl nicht.</div>
       <div class="pain"><b>Schmerzen</b>Sofort aufhören und mit Trainer oder Physio klären.</div>
     </div></div></details>
     <p class="note" style="margin-top:22px"><span id="store-note"></span></p>

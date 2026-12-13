@@ -291,3 +291,13 @@ Unter Mehr → Konto → „Als Spieler ansehen“ siehst du die App so wie ein 
 - **Challenge mit Ziel:** Beim Anlegen trägst du ein Ziel ein, zum Beispiel 40 Liegestütze oder 2:30 min. Das geht auch später direkt auf der Karte der Challenge. Die Spieler sehen ab dem nächsten Tag oben im Training „Geschafft“ oder „Diesmal nicht geschafft“. Eine Rangliste gibt es nicht mehr. Du siehst, wer mitgemacht hat und wer das Ziel erreicht hat.
 - **Schrift:** Die Schalter „Extra-Workout“ und „Sichtbar für Spieler“ im Einheiten-Editor haben sich überlagert. Das ist behoben. Alle Seiten wurden auf 320 und 375 Pixel Breite automatisch auf überlappende oder abgeschnittene Schrift geprüft.
 - Zwischenspeicher: v29.
+
+## Neu: Level statt Stufe, weniger Zwischenschritte, schlanke Ampel
+
+- **Level:** Überall heißt es jetzt „Level“ statt „Stufe“.
+- **Workout ohne Zwischenschritte:** Kein Erklär-Bildschirm und keine Übersicht mehr. Das Aufwärmen startet seinen Timer sofort. Bei jeder Übung steht von oben nach unten: Übung, Aufgabe (z. B. „Satz 1 von 3 · 10 Wdh.“), Bild oder Video, die Schritte, „Achte auf“ und ganz unten der **Level-Regler** mit − und +. Das Level lässt sich jederzeit ändern, geschaffte Sätze bleiben gezählt. Am Ende kommt nur noch die Frage nach Schmerzen, ohne Liste.
+- **Ampel:** Ohne Einführungstext und ohne Zusammenfassung. Eine Frage pro Bildschirm, die Antworten haben einen farbigen Rand (grün, gelb, rot). Nach der letzten Antwort schließt sich die Ampel, oben steht die Farbe und die passende Einheit ist empfohlen. Wer vorher schon auf „Start“ getippt hat, landet danach direkt im Workout, wenn es zur Ampel passt.
+- **Empfehlung immer da:** Auch bevor die Ampel ausgefüllt ist, schlägt die App eine Einheit vor.
+- **Challenge (Trainer):** Alle Ergebnisse stehen wieder mit Zahl oder Zeit in Reihenfolge, dazu ein Haken für „Ziel geschafft“. Die Spieler sehen weiterhin nur „geschafft“ oder „nicht geschafft“.
+- Zwischenspeicher: v31.
+- **Fehler behoben:** Der Doppeltipp-Schutz hat Tipps auf „Weiter“, „Satz geschafft“ und „Pause überspringen“ verschluckt, wenn man zügig getippt hat. Jetzt zählen nur noch zwei Tipps innerhalb von 0,22 s als einer.
