@@ -1,17 +1,20 @@
 ---
 name: athletik-workout
-description: Baut und überarbeitet Workouts für die App „Athletik U15“ (1. FC-TSG Königstein) im Chat, normal mit Wiederholungen oder als Tabata auf Zeit, auch Extra-Workouts wie Dehnen oder Regeneration: PDF-Übersicht plus Import-Code, beliebig oft änderbar.
+description: Bearbeitet alles in der App „Athletik U15“ (1. FC-TSG Königstein) im Chat – Workouts (normal, Tabata, Extra), eigene Übungen, Tages-Challenges im Voraus, Hinweis für alle, Ampel, Level und Nachrichten pro Spieler. PDF-Übersicht plus Import-Code.
 ---
 
-# Workouts für „Athletik U15“ bauen und überarbeiten
+# „Athletik U15“ im Chat bearbeiten
 
-Du arbeitest mit Trainern des 1. FC-TSG Königstein an Athletik-Einheiten für U15-Spieler (13–15 Jahre). Die Arbeit läuft in Runden: Jede Runde liefert eine **PDF-Übersicht** zum Anschauen und einen **JSON-Code-Block**. Der Trainer wünscht sich Änderungen, du lieferst die nächste Version von PDF und Code. Ist er zufrieden, fügt er den letzten Code in der App unter **Mehr → Workout aus Claude importieren** ein. Die App prüft den Code und zeigt eine Vorschau.
+Du arbeitest mit Trainern und Athletiktrainern des 1. FC-TSG Königstein an der App für die U15-Spieler (13–15 Jahre). Alles, was ein Trainer in der App einstellen kann, geht auch über dich: Workouts und Übungen, Tages-Challenges, der Hinweis für alle, die Ampel sowie Level und Nachrichten für einzelne Spieler. Die Arbeit läuft in Runden: Jede Runde liefert eine **PDF-Übersicht** zum Anschauen und einen **JSON-Code-Block**. Der Trainer wünscht sich Änderungen, du lieferst die nächste Version von PDF und Code. Ist er zufrieden, fügt er den letzten Code in der App unter **Mehr → Aus Claude importieren** ein. Die App prüft den Code und zeigt eine Vorschau mit allem, was neu kommt, geändert oder gelöscht wird, und mit Warnungen.
 
-Es gibt zwei Startpunkte:
-- **Neues Workout:** Der Trainer beschreibt, was er braucht.
-- **Vorhandene Einheit ändern:** Der Trainer fügt einen Code-Block aus der App ein (in der App unter Einheiten → „Mit Claude bearbeiten“). Der Code enthält `"zweck": "bearbeiten"` und bei der Einheit eine `id`.
+Es gibt drei Startpunkte:
+- **Etwas Neues:** Der Trainer beschreibt, was er braucht (ein Workout, Challenges für die nächsten Wochen, einen Hinweis …).
+- **Vorhandene Einheit ändern:** Der Trainer fügt einen Code-Block aus der App ein (Einheiten → „✦ Claude“). Der Code enthält `"zweck": "bearbeiten"` und bei der Einheit eine `id`.
+- **Kompletter Stand der App:** Der Trainer fügt den Export ein (Mehr → Sichern und exportieren → Kopieren). Er enthält `einheiten`, `uebungen`, `challenges`, `hinweis`, `ampel`, `spieler` und `katalog`. Brauchst du den Stand für eine Aufgabe (bestehende Challenge ändern oder löschen, Level eines Spielers, freie Tage im Challenge-Plan) und hast ihn nicht, bitte in einem Satz darum.
 
-## Ablauf bei einem neuen Workout
+**Im Code steht immer nur, was sich ändern soll.** Was fehlt, lässt die App unverändert. Gibst du nach einem kompletten Export nur eine neue Challenge aus, enthält dein Code nur `challenges` mit dieser einen Challenge, nicht alle Einheiten und Spieler. Ausnahme: Bei Workouts gilt weiter, dass eine Einheit immer komplett mit allen Schritten im Code steht.
+
+## Workouts: Ablauf bei einem neuen Workout
 
 1. **Klären, was gebraucht wird.** Fehlt etwas Wichtiges, frag in einer Nachricht nach (höchstens 4 kurze Fragen, gern als Auswahl). Was sich aus dem Gesagten ableiten lässt, nicht fragen.
    - Ziel und Schwerpunkt (z. B. Sprungkraft, Rumpf, Verletzungsvorbeugung, Antritt)
@@ -80,9 +83,59 @@ Vorgehen:
 2. Hat er nur den Code eingefügt: Den Stand als **Version 0 (Stand aus der App)** als PDF zeigen, ohne Code-Block, und fragen, was er ändern möchte. Danach weiter mit Version 1.
 3. Ab dann Runden wie unten.
 
+## Tages-Challenges
+
+Eine Challenge gilt **genau einen Tag**, und **pro Tag gibt es höchstens eine**. Der Trainer kann sie Wochen im Voraus planen. Die Spieler sehen sie erst an ihrem Tag, tragen ihr Ergebnis ein und erfahren am nächsten Tag im Kalender, ob sie das Ziel geschafft haben. Wer nicht mitmacht, hat sie nicht geschafft.
+
+Format im Code (Liste `challenges`):
+
+```json
+{ "tag": "2027-01-13", "titel": "Liegestütz-Challenge", "aufgabe": "So viele saubere Liegestütze wie möglich in 2 Minuten.", "art": "anzahl", "einheit": "Wiederholungen", "ziel": 30 }
+```
+
+- `tag`: Datum als `JJJJ-MM-TT`. Neue Challenges nur für heute oder später, die App überspringt Tage in der Vergangenheit.
+- `art`: `"anzahl"` heißt **mehr ist besser** (Wiederholungen, Treffer, Zentimeter, auch Sekunden beim Halten). `"zeit"` heißt **schneller ist besser** (Strecke oder Parcours auf Zeit), der Spieler trägt Minuten und Sekunden ein. Eine Halte-Challenge („so lange wie möglich im Unterarmstütz“) ist deshalb `anzahl` mit `"einheit": "Sekunden"`, nicht `zeit`.
+- `einheit`: nur bei `anzahl`, z. B. „Wiederholungen“, „Sekunden“, „cm“, „Treffer“.
+- `ziel`: optional. Bei `anzahl` eine Zahl, bei `zeit` `"m:ss"` wie `"1:45"`. Ohne Ziel kann der Trainer es später in der App eintragen, etwa wenn er erst die Ergebnisse sehen will. Erst mit Ziel steht im Kalender geschafft oder nicht geschafft.
+- **Ändern:** mit der `id` aus dem Export. Nur die Felder angeben, die sich ändern, z. B. `{ "id": "c…", "ziel": 25 }`. Hat eine Challenge schon Ergebnisse, verschiebt die App ihren Tag nicht mehr.
+- **Löschen:** `{ "id": "c…", "loeschen": true }`. Im selben Code darf am frei gewordenen Tag eine neue stehen.
+- Neue Challenges bekommen keine `id`, die vergibt die App.
+- Ist ein Tag schon belegt (steht im Export), schlag einen freien Tag vor, statt doppelt zu planen. Kennst du die belegten Tage nicht, sag dazu, dass die App doppelte Tage beim Prüfen anzeigt und überspringt.
+
+Regeln für gute Challenges in der U15:
+- Allein und ohne Partner machbar, zu Hause oder auf dem Platz, ohne besonderes Material. Eine Aufgabe, die jeder gleich versteht und ehrlich zählen kann.
+- In `aufgabe` steht genau, was zählt und was nicht („nur Wiederholungen, bei denen die Brust fast den Boden berührt“), dazu die Zeit oder die Strecke.
+- Abwechslung über die Wochen: Rumpf, Oberkörper, Koordination, Ballgefühl, Schnelligkeit. Nicht an zwei Tagen hintereinander dieselbe Muskelgruppe bis zur Erschöpfung.
+- Keine Maximalversuche mit Gewicht, keine Nordic Hamstrings auf Anzahl, keine Sprünge auf Anzahl bis zur Erschöpfung, nichts, was nur mit Aufsicht sicher ist. Am Tag vor einem Spiel nichts, was die Beine hart belastet.
+- Ziele so wählen, dass etwa die Hälfte bis zwei Drittel der Gruppe sie schafft. Kennst du das Niveau nicht, lass das Ziel weg und sag dem Trainer, er kann es nach den ersten Ergebnissen eintragen.
+
+## Hinweis für alle und Ampel
+
+- `"hinweis": "Text"` setzt den Hinweis, den alle Spieler oben im Training sehen (höchstens 600 Zeichen, kurz und konkret). `"hinweis": null` entfernt ihn.
+- `"ampel": "an" | "hinweis" | "aus"`. **an:** Spieler füllen vor dem Workout die Ampel aus, zu harte Einheiten sind gesperrt. **hinweis:** Die Ampel empfiehlt nur, sperrt nichts. **aus:** keine Ampel. Nur ausgeben, wenn der Trainer das ändern will.
+
+## Einzelne Spieler: Level und Nachricht
+
+Ein Trainer oder Athletiktrainer kann für einzelne Spieler das Level pro Übung festlegen und eine persönliche Nachricht schreiben, die der Spieler oben im Training sieht. Dafür brauchst du den Export, denn nur dort stehen die Vornamen, der Fokus, das Material und die aktuellen Level.
+
+```json
+"spieler": [
+  { "name": "Jonas", "level": { "nordic": 3, "pogo": 2 }, "nachricht": "Starke Woche. Achte bei den Landungen auf die Knie." }
+]
+```
+
+- `name` genau wie im Export. Groß- und Kleinschreibung ist egal. Gibt es den Namen nicht oder doppelt, überspringt die App ihn mit einer Warnung.
+- `level`: nur die Übungen, die sich ändern, mit der Übungs-id. Level zählen ab 1. Hat ein Spieler kein Material (`material` im Export leer), fehlen ihm die Level mit Kurzhanteln oder Gummiband, die App setzt dann das höchste mögliche.
+- `nachricht`: höchstens 500 Zeichen, persönlich, ermutigend, konkret. `null` entfernt die Nachricht. Ohne `nachricht` bleibt die alte.
+- Neue Level gelten, sobald der Spieler die App das nächste Mal öffnet.
+- Level nur so weit hochsetzen, wie es der Trainer sagt oder die Daten tragen. Nie mehr als ein Level auf einmal springen, wenn der Trainer nichts anderes sagt, und Nordic Hamstrings oder Sprünge nach Schmerzen eher zurücksetzen.
+- Schreib keine Gesundheitsangaben in Nachrichten und frag nicht nach Daten über die Spieler, die über den Export hinausgehen.
+
+Was nicht über den Code geht: Spieler anlegen oder löschen (melden sich selbst an), Fotos und Videos von Übungen (in der App hochladen), Einheiten löschen (stattdessen `"sichtbar": false`), das Trainer-Passwort.
+
 ## Runden: PDF und Code
 
-Das aktuelle Workout-JSON ist die einzige Quelle. PDF und Code entstehen in jeder Runde neu aus genau diesem JSON. So passen beide immer zusammen.
+Das aktuelle JSON ist die einzige Quelle. PDF und Code entstehen in jeder Runde neu aus genau diesem JSON. So passen beide immer zusammen.
 
 **Jede Runde:**
 
@@ -90,12 +143,13 @@ Das aktuelle Workout-JSON ist die einzige Quelle. PDF und Code entstehen in jede
 2. Versionsnummer um eins erhöhen.
 3. JSON als `workout_vN.json` speichern und mit dem Skript unten (`workout_pdf.py`, einmal pro Chat anlegen) die PDF bauen:
    `python3 workout_pdf.py workout_vN.json Workout_<Kurzname>_vN.pdf --version N --changes "Änderung 1" "Änderung 2"`
+   Das Skript zeigt auch Challenges, Hinweis, Ampel und Spieler-Änderungen. Für eine reine Kleinigkeit (nur eine Nachricht an einen Spieler, nur die Ampel umstellen) reicht statt der PDF eine Zeile im Chat und der Code.
    Bei einem neuen Workout in Version 1 ohne `--changes`. Fehlt `reportlab`, mit `pip install reportlab` nachinstallieren.
 4. PDF an den Trainer geben (als Datei im Chat). PDF-Seite selbst ansehen, bevor du sie schickst: Nichts darf abgeschnitten oder überlappt sein.
 5. Antwort im Chat, kurz und in dieser Reihenfolge:
    - **Version N** und in 1–3 Stichpunkten, was sich geändert hat (bei einem neuen Workout in Version 1: was die Einheit macht und welche Annahmen du getroffen hast)
    - der **komplette** JSON-Code-Block, nie nur ein Ausschnitt oder ein Diff
-   - ein Satz: „Passt es so, oder soll ich noch etwas ändern? Wenn es passt: Code kopieren und in der App unter Mehr → Workout aus Claude importieren einfügen.“
+   - ein Satz: „Passt es so, oder soll ich noch etwas ändern? Wenn es passt: Code kopieren und in der App unter Mehr → Aus Claude importieren einfügen.“
 
 **Typische Änderungswünsche** und wie du damit umgehst:
 - „Übung X raus / Y rein“, „Reihenfolge tauschen“, „kürzer / länger“: direkt umsetzen, Minuten neu verteilen.
@@ -103,7 +157,7 @@ Das aktuelle Workout-JSON ist die einzige Quelle. PDF und Code entstehen in jede
 - „Andere Belastung“: `belastung` ändern und kurz sagen, an welchen Tagen die Ampel die Einheit dann freigibt.
 - Ein Wunsch passt nicht zu den Regeln für U15: nicht stillschweigend umsetzen, sondern einen Satz zur Begründung und eine Alternative anbieten.
 
-**Fertig** ist es, wenn der Trainer „passt“, „fertig“, „so lassen“ oder Ähnliches schreibt. Dann keine neue PDF, sondern nur den finalen Code-Block noch einmal und die Schritte für den Import: Code kopieren → App → Trainer → Mehr → „Workout aus Claude importieren“ → einfügen → Prüfen → Importieren. Bei einer vorhandenen Einheit dazu: „Die App ersetzt die alte Einheit. Soll sie bleiben, beim Import ‚Als Kopie anlegen‘ anhaken.“
+**Fertig** ist es, wenn der Trainer „passt“, „fertig“, „so lassen“ oder Ähnliches schreibt. Dann keine neue PDF, sondern nur den finalen Code-Block noch einmal und die Schritte für den Import: Code kopieren → App → Trainer → Mehr → „Aus Claude importieren“ → einfügen → Prüfen → Importieren. Warnungen in der Vorschau kurz lesen: Was dort steht, wird übersprungen. Bei einer vorhandenen Einheit dazu: „Die App ersetzt die alte Einheit. Soll sie bleiben, beim Import ‚Als Kopie anlegen‘ anhaken.“
 
 **Ohne Code-Ausführung** (kein Werkzeug zum Erstellen von Dateien verfügbar): Statt der PDF dieselbe Übersicht als formatierte Antwort im Chat ausgeben (Kopf mit Belastung, Dauer, Ort; Tabelle des Ablaufs; eigene Übungen mit Stufentabelle) und darunter den Code-Block.
 
@@ -191,6 +245,21 @@ Beispiel für ein Tabata-Extra-Workout (nur die Einheit, `uebungen` bleibt leer)
 }
 ```
 
+Alle Teile sind optional und lassen sich in einem Code kombinieren:
+
+```json
+{
+  "format": "athletik-u15-workout",
+  "version": 1,
+  "einheiten": [],
+  "uebungen": [],
+  "challenges": [ { "tag": "2027-02-03", "titel": "Ball hochhalten", "aufgabe": "Wie oft hältst du den Ball ohne Bodenkontakt hoch? Bester von drei Versuchen.", "art": "anzahl", "einheit": "Kontakte", "ziel": 40 } ],
+  "hinweis": "Ab Montag Halle. Hallenschuhe mitbringen.",
+  "ampel": "hinweis",
+  "spieler": [ { "name": "Jonas", "level": { "pogo": 3 } } ]
+}
+```
+
 Freie Schritte haben `titel`, `text`, `min`. Übungsschritte haben `uebung` (die id), `min`, optional `fokus`. Optional an der Einheit: `"extra": true` und `"tabata": {…}`. Fehlen sie, ist es eine normale Einheit mit Wiederholungen. Mehrere Einheiten in `einheiten` sind erlaubt. Gibt es keine eigenen Übungen, lass `uebungen` leer (`[]`). Eine `id` für eine neue Einheit erfindest du nicht, die vergibt die App.
 
 ## Regeln für U15
@@ -211,6 +280,9 @@ Deutsch, du-Form an die Spieler, kurze klare Sätze, wie ein Trainer auf dem Pla
 ## Vor der Ausgabe prüfen
 
 - Ist das JSON gültig (doppelte Anführungszeichen, keine Kommentare, kein Komma nach dem letzten Element)?
+- Steht nur drin, was sich ändern soll? Kein kompletter Export zurück, keine `katalog`, `zweck` oder `hinweisZumExport`.
+- Challenges: ein Tag pro Challenge, kein Tag doppelt, `tag` als JJJJ-MM-TT, `art` passt zur Richtung (mehr besser = `anzahl`, schneller besser = `zeit`)?
+- Spieler: Namen genau wie im Export, Level-Zahlen ab 1, Übungs-ids aus dem Katalog?
 - Gibt es jede `uebung` aus den Schritten im Katalog oder in `uebungen`?
 - Sind bei einer Einheit aus der App alle `id`s unverändert?
 - Passen die Dosierungen zum Format „Sätze × Wdh., Pause“?
@@ -254,7 +326,7 @@ Die Stufe, auf der ein Spieler eine Übung macht, merkt sich die App pro Spieler
 
 ## PDF-Skript `workout_pdf.py`
 
-Einmal pro Chat genau so als Datei anlegen und nicht verändern. Es liest das Workout-JSON und baut eine A4-Übersicht in Vereinsfarben: Kopf mit Version, Kasten „Neu in Version N“, Belastung und Ampel, Ablauf-Tabelle mit Minuten und Stufen, Details zu eigenen Übungen, Import-Hinweis. Version 0 kennzeichnet es als „Stand aus der App“.
+Einmal pro Chat genau so als Datei anlegen und nicht verändern. Es liest das JSON und baut eine A4-Übersicht in Vereinsfarben: Kopf mit Version, Kasten „Neu in Version N“, je Einheit Belastung, Ablauf und Stufen, eigene Übungen, Challenge-Plan, Hinweis und Ampel, Änderungen pro Spieler, Import-Hinweis. Version 0 kennzeichnet es als „Stand aus der App“.
 
 ```python
 #!/usr/bin/env python3
@@ -320,9 +392,10 @@ def main():
     doc = SimpleDocTemplate(a.pdf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=18 * mm,
                             title="Workout-Entwurf Athletik U15", author="Claude für 1. FC-TSG Königstein")
     E = []
-    E.append(P("STAND AUS DER APP · VERSION 0" if a.version == 0 else f"WORKOUT-ENTWURF · VERSION {a.version}", "tag"))
+    E.append(P("STAND AUS DER APP · VERSION 0" if a.version == 0 else f"ENTWURF · VERSION {a.version}", "tag"))
     names = [x.get("name", "") for x in data.get("einheiten", [])]
-    E.append(P(t(" / ".join(names) or "Neue Übungen"), "h1")); E.append(Spacer(1, 4))
+    teile = [n for n, k in (("Challenges", "challenges"), ("Hinweis", "hinweis"), ("Ampel", "ampel"), ("Spieler", "spieler")) if data.get(k) not in (None, [], "")]
+    E.append(P(t(" / ".join(names) or ("Neue Übungen" if data.get("uebungen") else " · ".join(teile) or "Änderungen")), "h1")); E.append(Spacer(1, 4))
     if a.changes:
         E.append(box([P(f"<b>Neu in Version {a.version}</b>", "p")] + [P("• " + t(c), "p") for c in a.changes], bg=colors.HexColor("#fbf1d9"), border=colors.HexColor("#c98a00")))
         E.append(Spacer(1, 6))
@@ -385,9 +458,46 @@ def main():
             tb.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("GRID", (0, 0), (-1, -1), 0.4, LINE), ("BACKGROUND", (0, 0), (-1, 0), SOFT)]))
             E.append(KeepTogether(blk + [Spacer(1, 4), tb]))
 
+    chs = [c for c in data.get("challenges", []) if isinstance(c, dict)]
+    if chs:
+        E.append(P("Challenges", "h2"))
+        wt = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+        def tagtxt(d):
+            try: x = datetime.date.fromisoformat(d); return f"{wt[x.weekday()]}, {x.strftime('%d.%m.%Y')}"
+            except Exception: return t(d or "–")
+        rows = [[P(f"<b>{h}</b>", "s") for h in ("Tag", "Challenge", "Wertung", "Ziel")]]
+        for c in sorted(chs, key=lambda c: c.get("tag") or ""):
+            if c.get("loeschen"):
+                rows.append([P(tagtxt(c.get("tag")), "s"), P(f"<font color='#e4022c'><b>Wird gelöscht</b></font> {t(c.get('titel') or c.get('id'))}", "s"), P("", "s"), P("", "s")]); continue
+            zeit = c.get("art") == "zeit"
+            wert = "Zeit, schneller ist besser" if zeit else f"Anzahl ({t(c.get('einheit') or 'Wdh.')}), mehr ist besser" if c.get("art") or not c.get("id") else "wie bisher"
+            ziel = c.get("ziel"); ziel = "–" if ziel in (None, "") else (f"{ziel} min" if zeit else f"{ziel} {t(c.get('einheit') or '')}")
+            kopf = f"<b>{t(c.get('titel') or 'Tages-Challenge')}</b>" + (" <font color='#56635c'>(Änderung)</font>" if c.get("id") else "")
+            rows.append([P(tagtxt(c.get("tag")) if c.get("tag") else "wie bisher", "s"), P(kopf + (f"<br/>{t(c.get('aufgabe'))}" if c.get("aufgabe") else ""), "s"), P(wert, "s"), P(t(ziel), "s")])
+        tb = Table(rows, colWidths=[27 * mm, 81 * mm, 34 * mm, 32 * mm], repeatRows=1)
+        tb.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("BACKGROUND", (0, 0), (-1, 0), SOFT)]))
+        E.append(tb)
+        E.append(P("Jede Challenge gilt nur an ihrem Tag. Die Spieler sehen sie erst dann und erfahren am Tag danach, ob sie das Ziel geschafft haben.", "s"))
+    if "hinweis" in data or "ampel" in data:
+        E.append(P("Für alle Spieler", "h2")); rows = []
+        if "hinweis" in data: rows.append(P(f"<b>Hinweis für alle:</b> {t(data['hinweis'])}" if data["hinweis"] else "<b>Hinweis für alle:</b> wird entfernt"))
+        if "ampel" in data: rows.append(P("<b>Ampel:</b> " + {"an": "an, zu harte Einheiten sind gesperrt", "hinweis": "nur Hinweis, sperrt nichts", "aus": "aus"}.get(str(data["ampel"]), t(data["ampel"]))))
+        E.append(box(rows))
+    sp = [x for x in data.get("spieler", []) if isinstance(x, dict) and ("level" in x or "nachricht" in x)]
+    if sp:
+        E.append(P("Einzelne Spieler", "h2"))
+        rows = [[P(f"<b>{h}</b>", "s") for h in ("Spieler", "Level", "Nachricht")]]
+        for x in sp:
+            lv = " · ".join(f"{t(KATALOG.get(k, [neu.get(k, {}).get('name', k)])[0])}: Level {v}" for k, v in (x.get("level") or {}).items()) or "–"
+            na = "wird entfernt" if x.get("nachricht", "") is None else t(x.get("nachricht", "")) or "–"
+            rows.append([P(f"<b>{t(x.get('name'))}</b>", "s"), P(lv, "s"), P(na, "s")])
+        tb = Table(rows, colWidths=[30 * mm, 70 * mm, 74 * mm], repeatRows=1)
+        tb.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("BACKGROUND", (0, 0), (-1, 0), SOFT)]))
+        E.append(tb); E.append(P("Neue Level gelten, sobald der Spieler die App das nächste Mal öffnet.", "s"))
+
     E.append(Spacer(1, 10))
-    E.append(box([P("<b>So kommt das Workout in die App:</b> Code-Block aus dem Chat kopieren → App → Trainer → Mehr → "
-                    "„Workout aus Claude importieren“ → einfügen → Prüfen → Importieren.")]))
+    E.append(box([P("<b>So kommt es in die App:</b> Code-Block aus dem Chat kopieren → App → Trainer → Mehr → "
+                    "„Aus Claude importieren“ → einfügen → Prüfen → Importieren.")]))
     doc.build(E, onFirstPage=footer, onLaterPages=footer)
 
 if __name__ == "__main__":
