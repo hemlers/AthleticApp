@@ -2184,3 +2184,11 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
   window.LG.touchMove = function(fn){ TM.fns.push(fn); if (TM.on) document.addEventListener("touchmove", fn, {passive:false}); };
   window.LG.select = function(i){ var nav = bar(), b = nav && btns(nav)[i]; if (b) b.click(); };
 })();
+
+/* Langes Drücken auf Leiste und Knöpfe: kein Kontextmenü, kein Ziehen */
+(function(){
+  function inUi(t){ return t&&t.closest&&t.closest('nav.lg-tabbar,button,a,#chfab,.cd'); }
+  document.addEventListener('dragstart',function(e){ if(inUi(e.target)) e.preventDefault(); },true);
+  document.addEventListener('contextmenu',function(e){ if(inUi(e.target)&&!e.target.closest('input,textarea')) e.preventDefault(); },true);
+  document.addEventListener('selectstart',function(e){ if(e.target.closest&&e.target.closest('nav.lg-tabbar')) e.preventDefault(); },true);
+})();
