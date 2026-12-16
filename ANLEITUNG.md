@@ -302,3 +302,46 @@ Unter Mehr → Konto → „Als Spieler ansehen“ siehst du die App so wie ein 
 - Zwischenspeicher: v31.
 - **Fehler behoben:** Der Doppeltipp-Schutz hat Tipps auf „Weiter“, „Satz geschafft“ und „Pause überspringen“ verschluckt, wenn man zügig getippt hat. Jetzt zählen nur noch zwei Tipps innerhalb von 0,22 s als einer.
 - **Workout-Leisten fest:** Während einer Einheit bewegt sich die Seite selbst nicht mehr. Oben steht die Leiste mit X und Fortschritt, unten die Knöpfe, beide fest. Nur der Bereich dazwischen scrollt. Vorher konnten die Leisten auf dem iPhone verrutschen. Zwischenspeicher: v32.
+
+## Neu: Glas-Fußleiste (Liquid Glass) und Fußleisten-Fix
+
+- Neue Dateien: `liquid-glass.css` und `liquid-glass.js`. Beide müssen mit hochgeladen werden.
+- Die Fußleiste von Spielern und Trainer ist jetzt eine schwebende Glas-Kapsel im Stil von iOS 26. Der aktive Reiter hat eine Pille in der Fokusfarbe. Beim Wechseln fliegt sie als Tropfen zum neuen Reiter, beim Wischen über die Leiste folgt sie dem Finger.
+- Jeder Tipp auf einen Reiter kommt an, auch beim schnellen Wechseln und während die App im Hintergrund Daten lädt.
+- iOS-Fix: Nach Bildschirmzeit-Sperre, Anruf, Tastatur oder App-Wechsel sitzt die Leiste wieder unten.
+- Flüssiger: Es sind nur noch die zwei Weichzeichner der Leiste aktiv. Der Ampel-Zeitgeber ruht, wenn die App im Hintergrund ist.
+- Während eines Workouts ist die Leiste ausgeblendet wie bisher.
+- Zwischenspeicher: v33.
+
+## Neu: Challenge-Knopf, Videos wie GIF, Zurück-Taste, Workout endet beim Verlassen
+
+- **Challenge-Knopf:** Ist eine Challenge offen, schwebt unten rechts ein orangener Knopf mit Blitz. Der Blitz schaut oben heraus und hüpft ab und zu, beim Erscheinen fährt kurz „Challenge!“ heraus. Bei mehreren offenen Challenges steht die Anzahl dran. Ein Tipp öffnet die Challenge im Fenster. Nach dem Eintragen verschwindet der Knopf, und die Challenge steht wie bisher über den Workouts.
+- **Videos:** Laufen wie ein GIF, stumm und in Schleife, ohne Bedienelemente. Bis das Video da ist, steht die Skizze, dann blendet das Video weich darüber. Beim nächsten Satz läuft es ohne Neustart weiter. Beim Start eines Workouts werden die Videos aller Übungen vorab geladen. Videos außerhalb des Bildschirms pausieren, das spart Akku.
+- **Workout endet beim Verlassen:** Wer die App verlässt (andere App, Home-Taste, Sperre, App schließen), beendet das Workout, gespeichert wird nichts. Beim Zurückkommen steht kurz „Workout beendet, weil die App verlassen wurde“.
+- **Zurück-Taste (Android):** Geht jetzt innerhalb der App zurück: Fenster zu, Editor zu, Trainer-Reiter zurück zur Übersicht, bei Spielern zum vorigen Bereich. Erst ganz am Anfang kommt „Zum Schließen noch einmal zurück“.
+- **Fußleiste:** deutlich weniger durchsichtig, besser lesbar.
+- Zwischenspeicher: v34.
+
+## Neu: Challenge-Kalender, neuer Blitz, Fußleiste wie Hinge
+
+- **Blitz-Knopf:** volle orange Scheibe mit dünnem hellem Kreis, der kantige weiße Blitz ragt oben und unten heraus. Ist eine Challenge offen, leuchtet der Ring, Wellen laufen nach außen und der Blitz hüpft ab und zu. Ist alles erledigt, bleibt der Knopf ruhig und etwas blasser stehen.
+- **Challenge-Fenster:** oben die heutige Challenge (Eingabe oder „Eingetragen“ mit „Ändern“), darunter ein Monatskalender wie bei chess.com: Haken = geschafft, Kreuz = nicht geschafft oder verpasst, oranger Punkt = eingetragen, Ergebnis kommt morgen. Tage ohne Challenge zeigen nur die Zahl. Mit den Pfeilen geht es in frühere Monate, ein Tipp auf einen Tag zeigt die Challenge und dein Ergebnis.
+- **Fußleiste:** wie bei Hinge fast deckend hell, nur eine haarfeine Kante statt des dicken Glasrands, aktiver Reiter mit dezenter grauer Pille, Symbole schwarz. Die Glaslinse erscheint nur beim Wischen.
+- Zwischenspeicher: v36.
+- **Kalender wie bei chess.com (v37):** Im Challenge-Fenster stehen die Monate untereinander, jeder Tag ist ein Kästchen mit der Zahl darunter. Grün mit Haken = geschafft, rot mit Kreuz = nicht geschafft oder verpasst, grau = keine Challenge, heute = orange umrandet. Ein Tipp auf einen Tag zeigt darunter die Challenge dieses Tages, heute mit Eingabe. Oben steht, wie viele Challenges du in Folge geschafft hast.
+- **Blitz-Knopf erledigt:** grau und ohne Puls, lässt sich aber weiter antippen.
+- **Welche Dateien hochladen:** `liquid-glass.css` und `liquid-glass.js` gehören zur App, die `index.html` lädt sie. Sie müssen online liegen wie alle anderen.
+
+## Neu: Liquid Glass eingebaut, nicht mitgemacht = nicht geschafft (v38)
+
+- `liquid-glass.css` steckt jetzt in der `index.html`, `liquid-glass.js` am Ende der `app.js`. Die beiden Einzeldateien braucht die App nicht mehr. Falls sie schon auf GitHub liegen, kannst du sie dort löschen, sie stören aber auch nicht.
+- Wer bei einer Challenge nicht mitmacht, hat sie nicht geschafft. Im Kalender ist der Tag rot durchgekreuzt, die Serie „in Folge“ reißt ab. In der Trainer-Ansicht zählen nach dem Ende alle, die nicht mitgemacht haben, zu „nicht geschafft“. Unter „Alle Ergebnisse“ stehen sie mit Namen.
+- Zwischenspeicher: v38.
+
+## Neu in v39: Challenges im Voraus planen
+
+- Eine Challenge gilt immer genau einen Tag, und pro Tag gibt es nur eine. Im Editor steht deshalb nur noch ein Feld „Tag“. Neue Challenges schlagen automatisch den nächsten freien Tag vor.
+- Du kannst Challenges schon Wochen vorher anlegen. Die Spieler sehen sie erst an diesem Tag.
+- Die Trainer-Liste ist sortiert nach Heute, Geplant und Vorbei. Über „…“ kannst du eine Challenge für einen anderen Tag kopieren.
+- Spieler: Der Blitz-Knopf öffnet einen Kalender (3 Monate zurück bis 3 Monate voraus), der immer beim heutigen Tag startet. Heute ist dick orange umrandet und pulsiert, solange die Challenge offen ist. Grün mit Haken heißt geschafft, rot mit X nicht geschafft, die Sanduhr heißt eingetragen, Ergebnis kommt morgen.
+- Antippen zeigt unten eine Kurzinfo. Bei heute geht es mit „Los geht’s“ in die ganze Challenge mit Erklärung und Eingabe.

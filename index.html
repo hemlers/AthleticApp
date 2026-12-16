@@ -1584,11 +1584,290 @@ body.running main{padding-bottom:0!important}
 body.running #runbar{background:var(--bg-solid,#fff)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:60}
 @media (prefers-color-scheme:dark){body.running #runbar{background:#1c1c1e!important}}
 body.running #runbar>*{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
+/* ===== Videos wie ein GIF: Skizze bis das Video bereit ist, dann blendet das Video weich darüber ===== */
+.exmedia{position:relative;display:block;aspect-ratio:auto;margin:12px auto 4px;max-width:420px;border-radius:18px;overflow:hidden;background:transparent}
+.exmedia .exm-fig>.fig{margin:0}
+.exmedia video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity 280ms ease;background:var(--fill);pointer-events:none}
+.exmedia.ready{aspect-ratio:var(--ar,1.3333);width:min(100%,calc(52vh * var(--ar,1.3333)));background:var(--fill);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.exmedia.ready video{opacity:1}
+.exmedia.ready .exm-fig{position:absolute;inset:0;visibility:hidden}
+.exmedia.ready>p{display:none}
+.exmedia+.fig,.exmedia+.photos{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.exmedia video{transition:none;pointer-events:auto}}
+/* ===== Challenge-Knopf: dunkle Scheibe, unterbrochener Ring, kantiger Blitz ragt oben und unten heraus ===== */
+#chfab{position:fixed;z-index:48;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(max(10px, env(safe-area-inset-bottom,0px) - 4px) + 78px);
+  width:60px;height:60px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:visible;transition:transform 150ms cubic-bezier(0.32,0.72,0,1)}
+#chfab[hidden]{display:none}
+body:not(.m-app) #chfab,body.running #chfab{display:none}
+#chfab:active{transform:scale(.94)}
+#chfab .cf-disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#243453,#121c30 70%);box-shadow:0 8px 20px rgba(10,20,40,.35),inset 0 1px 1px rgba(255,255,255,.18)}
+#chfab .cf-art{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-45px 0 0 -43px;overflow:visible}
+#chfab .cf-arc path{fill:none;stroke:url(#cfRing);stroke-width:7;stroke-linecap:round}
+#chfab .cf-bolt{transform-origin:50% 60%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#chfab .cf-ring{position:absolute;inset:0;border-radius:50%;border:3px solid #ff8a1f;opacity:0}
+#chfab .cf-n{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff7a00;color:#fff;font:800 .8rem/22px var(--font-round);box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.2);display:none;z-index:2}
+#chfab.many .cf-n{display:block}
+#chfab .cf-tag{position:absolute;right:70px;top:50%;transform:translate(8px,-50%) scale(.9);opacity:0;white-space:nowrap;padding:8px 12px;border-radius:999px;background:#ff7a00;color:#fff;font:800 .9rem var(--font-round);box-shadow:0 6px 16px rgba(255,110,0,.35);pointer-events:none}
+/* offen: leuchtet und lebt */
+#chfab.live .cf-arc{filter:drop-shadow(0 0 4px rgba(255,140,30,.9))}
+#chfab.live .cf-bolt{animation:cfhop 3.6s cubic-bezier(0.32,0.72,0,1) infinite 1.2s}
+#chfab.live .cf-ring{animation:cfring 2.4s ease-out infinite}
+#chfab.live .cf-ring.r2{animation-delay:1.2s}
+#chfab.live .cf-disc{box-shadow:0 8px 22px rgba(255,110,0,.35),0 0 0 2px rgba(255,140,30,.35),inset 0 1px 1px rgba(255,255,255,.18)}
+/* erledigt: steht einfach da */
+#chfab.calm .cf-arc path{stroke:#8f99ab;stroke-width:6}
+#chfab.calm .cf-bolt{filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+#chfab.calm .cf-bolt path:first-child{fill:#e9edf3}
+#chfab.in{animation:cfin 520ms cubic-bezier(.2,1.25,.32,1) both}
+#chfab.in.live .cf-tag{animation:cftag 3.2s cubic-bezier(0.32,0.72,0,1) .35s both}
+@keyframes cfin{from{transform:scale(.4) translateY(20px);opacity:0}}
+@keyframes cfring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.7);opacity:0}}
+@keyframes cfhop{0%,72%,100%{transform:translateY(0) scale(1,1) rotate(0)}76%{transform:translateY(2px) scale(1.1,.88)}82%{transform:translateY(-8px) scale(.94,1.08) rotate(-6deg)}88%{transform:translateY(0) scale(1.04,.96) rotate(3deg)}93%{transform:translateY(-2px)}}
+@keyframes cftag{0%{opacity:0;transform:translate(8px,-50%) scale(.9)}12%,82%{opacity:1;transform:translate(0,-50%) scale(1)}100%{opacity:0;transform:translate(8px,-50%) scale(.9)}}
+@media (prefers-reduced-motion:reduce){#chfab .cf-bolt,#chfab .cf-ring,#chfab.in,#chfab.in .cf-tag{animation:none!important}}
+/* Challenge im Fenster */
+#chsheet .chs-item+.chs-item{margin-top:18px;padding-top:16px;border-top:1px solid var(--sep)}
+.chs-head{display:flex;align-items:center;gap:8px}
+.chs-bolt{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffb020,#ff7a00);color:#fff}
+.chs-bolt .ic{width:17px;height:17px;fill:#fff;stroke:none}
+.chs-head .kick{color:#e35d00}
+/* Blitz-Knopf v2: volle orange Scheibe, dünner heller Kreis, weißer Blitz ragt heraus */
+#chfab .cf-disc{background:radial-gradient(circle at 32% 28%,#ffb04a,#ff7a00 58%,#ec5f00)!important;box-shadow:0 8px 20px rgba(236,95,0,.38),0 2px 5px rgba(0,0,0,.15),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -3px 6px rgba(150,50,0,.25)!important}
+#chfab .cf-circ{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2.6}
+#chfab .cf-cut{fill:none;stroke:#ff7a00;stroke-width:7;stroke-linejoin:round}
+#chfab .cf-bolt{filter:drop-shadow(0 2px 2px rgba(120,40,0,.35))}
+#chfab .cf-arc{display:none}
+#chfab .cf-n{right:auto;left:-8px;top:-6px}
+#chfab.live .cf-disc{box-shadow:0 8px 22px rgba(255,110,0,.5),0 0 0 3px rgba(255,140,30,.25),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -3px 6px rgba(150,50,0,.25)!important}
+/* ===== Challenge-Kalender (Reste) ===== */
+.chs-done{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--fill)}
+.chs-done .ch-dt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.chs-done .ch-dt span{color:var(--ink2);font-size:.88rem}
+.ccal-d{margin-top:12px;padding:12px;border-radius:14px;background:var(--fill)}
+.ccal-d .kick{margin:0 0 6px}
+.ccal-it{display:flex;flex-direction:column;gap:2px;line-height:1.35}
+.ccal-it+.ccal-it{margin-top:10px}
+.ccal-it span{color:var(--ink2);font-size:.88rem}
+.ccal-it .ccal-v{color:var(--ink);font-weight:600}
+/* ===== Challenge-Kalender v2 (wie chess.com): Kästchen, Zahl darunter ===== */
+.chs-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.chs-streak{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok);font:800 .82rem var(--font-round)}
+.chs-streak .ic{width:14px;height:14px;stroke-width:3}
+.ccal2{max-height:min(46vh,430px);overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.cm+.cm{margin-top:14px}
+.cm-h{margin:6px 0 8px;font:800 1.05rem var(--font-round)}
+.cm-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 6px}
+.cm-g .wd{text-align:center;font:700 .7rem var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);padding-bottom:2px}
+.cd{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cd .cbox{width:100%;max-width:44px;aspect-ratio:1;border-radius:9px;background:var(--fill);display:grid;place-items:center;transition:transform 120ms ease}
+.cd:active .cbox{transform:scale(.92)}
+.cd .cbox .ic{width:58%;height:58%;stroke-width:3}
+.cd .cn{font:700 .82rem var(--font-round);color:var(--ink)}
+.cd.fut .cn{color:var(--ink2);opacity:.55}
+.cd.fut .cbox{opacity:.55}
+.cd.s-ok .cbox{background:var(--ok);color:#fff}
+.cd.s-no .cbox{background:var(--bad);color:#fff}
+.cd.s-wait .cbox{background:color-mix(in srgb,#ff7a00 22%,var(--fill))}
+.cd .cbox .dot{width:8px;height:8px;border-radius:50%;background:#ff7a00}
+.cd.s-open .cbox,.cd.s-future .cbox,.cd.s-none .cbox{background:color-mix(in srgb,#ff7a00 10%,var(--fill))}
+.cd.today .cbox{box-shadow:inset 0 0 0 2.5px #ff7a00}
+.cd.sel:not(.today) .cbox{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.cd.today .cn{color:#ff7a00}
+.chs-day{margin-top:14px;padding:14px;border-radius:16px;background:var(--fill)}
+.chs-day .kick{margin:0 0 6px}
+.chs-day .chs-done{background:var(--card)}
+.chs-day .ch-count .ch-num{background:var(--card)}
+.ccal-it.k-ok b::after{content:" ✓";color:var(--ok)}
+.ccal-it.k-no b::after{content:" ✗";color:var(--bad)}
+/* Blitz-Knopf erledigt: grau, ohne Puls */
+#chfab.calm .cf-disc{background:radial-gradient(circle at 32% 28%,#e4e6ea,#c4c8cf 60%,#b3b8c0)!important;box-shadow:0 4px 12px rgba(0,0,0,.18),inset 0 1px 1px rgba(255,255,255,.6)!important}
+#chfab.calm .cf-cut{stroke:#c4c8cf}
+#chfab.calm .cf-circ{stroke:rgba(255,255,255,.7)}
+#chfab.calm .cf-bolt{filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+#chfab.calm .cf-bolt path:nth-child(2){fill:#fff}
+@media (prefers-color-scheme:dark){#chfab.calm .cf-disc{background:radial-gradient(circle at 32% 28%,#6b7079,#4a4e56 60%,#3d4047)!important}#chfab.calm .cf-cut{stroke:#4a4e56}}
+/* ===== Challenges v3: Kalender ±3 Monate, Kurzinfo, ganze Challenge nach „Los“ ===== */
+.ccal2{max-height:min(48vh,440px)}
+.cd .cbox .ic{width:56%;height:56%}
+.cd.s-wait .cbox{background:color-mix(in srgb,#ff7a00 16%,var(--fill));color:#e35d00}
+.cd.s-wait .cbox .ic{stroke-width:2.2;width:52%;height:52%}
+.cd.s-open .cbox{background:color-mix(in srgb,#ff7a00 18%,var(--fill))}
+.cd.today .cbox{box-shadow:inset 0 0 0 3.5px #ff7a00!important}
+.cd.today .cn{color:#ff7a00;font-weight:900}
+.cd.today.s-open .cbox{animation:cdpulse 1.8s ease-in-out infinite}
+@keyframes cdpulse{0%,100%{box-shadow:inset 0 0 0 3.5px #ff7a00,0 0 0 0 rgba(255,122,0,.45)}50%{box-shadow:inset 0 0 0 3.5px #ff7a00,0 0 0 7px rgba(255,122,0,0)}}
+.cd.sel:not(.today) .cbox{box-shadow:inset 0 0 0 2.5px var(--ink2)}
+.chs-day{min-height:76px}
+.chs-day.hint{display:grid;place-items:center;text-align:center}
+.chs-day.pop{animation:cdin 220ms cubic-bezier(0.32,0.72,0,1)}
+@keyframes cdin{from{opacity:0;transform:translateY(6px)}}
+.cdt{display:block;font:800 1.1rem/1.25 var(--font-round);margin:0 0 4px}
+.cdi{margin:0;color:var(--ink2);line-height:1.45}
+.cdi.cd-ok,.cdi.cd-no,.cdi.cd-wait{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-weight:600}
+.cdi .ic{flex:none;width:20px;height:20px;margin-top:1px;stroke-width:2.6}
+.cd-ok .ic{color:var(--ok)}.cd-no .ic{color:var(--bad)}.cd-wait .ic{color:#e35d00;stroke-width:2.2}
+.cdgo{width:100%;margin-top:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary.cdgo{background:linear-gradient(135deg,#ff9a2e,#ff6a00);color:#fff;box-shadow:0 6px 16px rgba(255,110,0,.3)}
+.cdgo .ic{width:18px;height:18px;fill:currentColor;stroke:none}
+/* ganze Challenge */
+.chfull .chback{display:inline-flex;align-items:center;gap:4px;margin:0 0 8px;font-weight:700}
+.chfull .chback .ic{width:18px;height:18px}
+.chf-hero{text-align:center;padding:6px 0 4px}
+.chs-bolt.big{width:56px;height:56px;margin:0 auto 8px;box-shadow:0 8px 18px rgba(255,110,0,.35)}
+.chs-bolt.big .ic{width:30px;height:30px}
+.chf-hero .kick{color:#e35d00;margin:0}
+.chf-t{font:800 1.6rem/1.15 var(--font-round);margin:4px 0 0;text-wrap:balance}
+.chf-text{font-size:1.08rem;line-height:1.5;text-align:center;margin:10px 0 14px;text-wrap:pretty}
+.chf-info{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.chf-info li{padding:10px 12px;border-radius:12px;background:var(--fill);display:flex;flex-direction:column;gap:2px;line-height:1.35}
+.chf-info b{font-size:.85rem}.chf-info span{color:var(--ink2);font-size:.9rem}
 /* Weniger Bewegung: alles aus, Endzustände bleiben */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   ::view-transition-new(root){animation:none!important}
 }
+</style>
+<style>
+/* ===== Liquid-Glass-Kit (früher liquid-glass.css, jetzt hier eingebaut) ===== */
+/* =====================================================================
+   Liquid-Glass-Kit: schwebende Fußleiste im Stil von iOS 26 + Glas-Optik
+   Nur Optik und Fußleiste, kein App-Inhalt. Gehört zu liquid-glass.js.
+
+   Einbinden: GANZ AM ENDE aller Styles der App (sonst gewinnen alte Regeln).
+
+   Erwartetes HTML der Fußleiste (Namen frei wählbar, dann hier und im JS anpassen):
+     <nav class="lg-tabbar">
+       <div class="lg-in">
+         <button aria-current="true"><svg>…</svg><span>Start</span></button>
+         <button aria-current="false"><svg>…</svg><span>Liste</span></button>
+         …
+       </div>
+     </nav>
+   Die Linse (.lg-lens) legt das Skript selbst an. Anzahl der Reiter ist egal.
+   ===================================================================== */
+
+/* ---- 1) Farben: hier an die App anbinden ---- */
+:root{
+  --lg-bg:var(--bg,#ffffff);  /* Athletik U15: Seitenhintergrund der App */
+  --lg-fg:var(--ink,#111114); /* Schriftfarbe */
+  --lg-accent:var(--accent,#0a84ff); /* Farbe des aktiven Reiters (folgt dem Fokus) */
+  --lg-tint:rgba(250,250,252,.88);  /* Athletik U15: deutlich deckender, damit die Leiste auf hellen Hintergründen lesbar bleibt */
+  --lg-rim:rgba(255,255,255,.9);
+  --lg-rim2:rgba(255,255,255,.35);
+  --lg-pill:rgba(0,0,0,.07);
+  --lg-shadow:0 8px 24px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.07);
+  --lg-edge:brightness(1.12) saturate(1.5) blur(1.5px);
+  --lg-spring:cubic-bezier(.2,1.25,.32,1);
+  --lg-spring-t:.6s;
+}
+/* dunkles Design: entweder über die Systemeinstellung oder über data-theme="dark" an <html> */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --lg-bg:var(--bg,#0f0f11);--lg-fg:var(--ink,#f2f2f5);
+  --lg-tint:rgba(30,30,32,.88);--lg-rim:rgba(255,255,255,.38);--lg-rim2:rgba(255,255,255,.12);--lg-pill:rgba(255,255,255,.13);
+  --lg-shadow:0 8px 28px rgba(0,0,0,.45);--lg-edge:brightness(1.6) saturate(1.4) blur(1.5px)}}
+:root[data-theme="dark"]{
+  --lg-bg:#0f0f11;--lg-fg:#f2f2f5;
+  --lg-tint:rgba(30,30,32,.88);--lg-rim:rgba(255,255,255,.38);--lg-rim2:rgba(255,255,255,.12);--lg-pill:rgba(255,255,255,.13);
+  --lg-shadow:0 8px 28px rgba(0,0,0,.45);--lg-edge:brightness(1.6) saturate(1.4) blur(1.5px)}
+/* echte Federkurve (leichtes Überschwingen), wo der Browser linear() kann */
+@supports (transition-timing-function:linear(0,1)){:root{--lg-spring:linear(0,0.02,0.07,0.143,0.228,0.32,0.414,0.505,0.591,0.67,0.741,0.803,0.856,0.901,0.938,0.968,0.991,1.009,1.021,1.03,1.035,1.038,1.038,1.037,1.035,1.032,1.029,1.025,1.022,1.018,1.015,1.012,1.009,1.007,1.005,1.003,1.002,1.001,1,1,0.999,0.999,0.999,0.999,0.999,1);--lg-spring-t:.85s}}
+
+/* ---- 2) Fußleiste: schwebende Glas-Kapsel ----
+   Die Leiste selbst hat KEINEN Filter und bewegt sich nie.
+   ::before = Glaskörper (kaum weich, Schrift darunter bleibt lesbar)
+   ::after  = dicker Glasrand, hellt auf und bricht stärker
+   Nur diese zwei Weichzeichner sind dauerhaft aktiv – mehr kostet auf älteren Handys beim Scrollen spürbar Leistung. */
+.lg-tabbar{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(max(10px, env(safe-area-inset-bottom,0px) - 4px));
+  max-width:420px;margin:0 auto;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:var(--lg-shadow);
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.lg-tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:var(--lg-tint);-webkit-backdrop-filter:blur(2px) saturate(170%);backdrop-filter:blur(2px) saturate(170%);
+  box-shadow:inset 1.5px 1.5px 0 -.5px var(--lg-rim),inset -1.5px -1.5px 0 -.5px var(--lg-rim2),inset 0 0 0 .5px var(--lg-rim2)}
+.lg-tabbar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;padding:7px;
+  -webkit-backdrop-filter:var(--lg-edge);backdrop-filter:var(--lg-edge);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.lg-tabbar .lg-in{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--lg-n,3),1fr);padding:4px}
+.lg-tabbar button,.lg-tabbar a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 2px 6px;border:0;margin:0;border-radius:999px;background:none;cursor:pointer;
+  font-family:inherit;font-size:10px;font-weight:600;line-height:1.2;letter-spacing:.01em;color:var(--lg-fg);
+  transition:color .25s,transform var(--lg-spring-t) var(--lg-spring)}
+.lg-tabbar button svg,.lg-tabbar a svg{width:24px;height:24px}
+.lg-tabbar button span,.lg-tabbar a span{white-space:nowrap}
+.lg-tabbar button[aria-current="true"],.lg-tabbar a[aria-current="true"]{color:var(--lg-accent)}
+
+/* ---- 3) Linse: in Ruhe graue Pille, beim Wischen/Wechseln klare Linse mit Regenbogen-Saum ----
+   Dauerhaft eigene Grafikebene (will-change): verhindert das Zucken beim ersten Berühren.
+   Keine Weichzeichner auf der Linse. Bewegt wird ausschließlich transform. */
+.lg-tabbar .lg-lens{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--lg-n,3));
+  border-radius:999px;background:var(--lg-pill);pointer-events:none;will-change:transform;
+  transition:transform var(--lg-spring-t) var(--lg-spring),background-color .2s,box-shadow .2s,opacity .25s}
+.lg-tabbar .lg-lens.off{opacity:0}
+.lg-tabbar .lg-lens::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;opacity:0;transition:opacity .2s;
+  background:conic-gradient(from 210deg,rgba(255,255,255,.95),rgba(140,210,255,.75) 12%,rgba(255,255,255,.15) 25%,rgba(255,190,140,.7) 38%,rgba(255,255,255,.9) 50%,rgba(170,140,255,.7) 62%,rgba(255,255,255,.15) 75%,rgba(140,255,210,.7) 88%,rgba(255,255,255,.95));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.lg-tabbar.lg-lift .lg-lens{background:rgba(255,255,255,.07);
+  box-shadow:0 8px 22px rgba(0,0,0,.2),inset 0 0 6px rgba(255,255,255,.35),inset 0 2px 2px rgba(255,255,255,.55),inset 0 -2px 3px rgba(255,255,255,.25)}
+.lg-tabbar.lg-lift .lg-lens::before{opacity:1}
+.lg-tabbar.lg-drag .lg-lens,.lg-tabbar.lg-drag button,.lg-tabbar.lg-drag a,.lg-tabbar.lg-travel .lg-lens{transition:color .25s,background-color .2s,box-shadow .2s,opacity .25s}
+
+/* ---- 4) Unterer Bildschirmrand: Inhalt wird hinter der Leiste sanft blasser (ohne Weichzeichner, spart Leistung) ---- */
+.lg-fade{position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom,0px));z-index:49;pointer-events:none;
+  background:linear-gradient(to top,color-mix(in srgb,var(--lg-bg) 70%,transparent),color-mix(in srgb,var(--lg-bg) 0%,transparent));
+  -webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}
+body:not(:has(.lg-tabbar)) .lg-fade{display:none}
+
+/* ---- 5) Optional: Kopfzeile, die oben weich ausläuft (Klasse lg-header an die feste/sticky Kopfzeile) ---- */
+.lg-header{background:transparent;border-bottom:0}
+.lg-header::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px));bottom:-14px;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--lg-bg) 94%,transparent) 35%,color-mix(in srgb,var(--lg-bg) 0%,transparent));
+  -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent)}
+
+/* ---- 6) Optional: Glas-Knopf und Kapsel-Knöpfe, die beim Drücken leicht wachsen ---- */
+.lg-glass-btn{border:0;border-radius:999px;background:color-mix(in srgb,var(--lg-bg) 78%,transparent);
+  box-shadow:0 2px 10px rgba(0,0,0,.08),inset 1px 1px 0 -.5px var(--lg-rim),inset 0 0 0 .5px color-mix(in srgb,var(--lg-fg) 10%,transparent);
+  transition:transform .35s var(--lg-spring),background-color .2s}
+.lg-press{transition:transform .35s var(--lg-spring)}
+.lg-glass-btn:active,.lg-press:active{transform:scale(1.05)}
+
+/* ---- 7) Rücksicht auf Einstellungen und alte Browser ---- */
+@media (prefers-reduced-transparency:reduce){
+  .lg-tabbar::before{background:var(--lg-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .lg-tabbar::after,.lg-fade{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .lg-tabbar button,.lg-tabbar a,.lg-tabbar .lg-lens{transition-duration:.01s}
+  .lg-glass-btn:active,.lg-press:active{transform:none}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.lg-tabbar::before{background:var(--lg-bg)}}
+
+/* ---- 8) Athletik U15: alte Regeln der Leiste neutralisieren (die alte Leiste war per transform zentriert und hatte eine eigene Pille) ---- */
+nav.lg-tabbar{transform:none!important;width:auto;background:transparent!important;border:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;view-transition-name:none!important}
+.lg-tabbar a{text-decoration:none;font-size:10px}
+.lg-tabbar a.on{background:none}
+.lg-tabbar a svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lg-tabbar a::after{inset:-6px 0}
+#tnav.lg-tabbar a{font-size:9.5px}
+#pnav a.badge::before{z-index:2;box-shadow:0 0 0 2px var(--lg-bg)}
+/* Platz unten für die schwebende Leiste */
+body.m-app main,body.m-trainer main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+/* weicher Rand nur, wo die Leiste zu sehen ist */
+body:not(.m-app):not(.m-trainer) .lg-fade,body.running .lg-fade,body.editing .lg-fade{display:none}
+/* Athletik U15: etwas mehr Weichzeichnung im Glaskörper, damit nichts Unruhiges durchscheint */
+.lg-tabbar::before{-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.lg-tabbar a:not([aria-current="true"]){color:var(--lg-fg)}
+/* ---- 9) Athletik U15: Fußleiste wie bei Hinge ----
+   fast deckend hell, nur eine haarfeine Kante statt des dicken Glasrands, weicher Schatten,
+   aktiver Reiter mit dezenter grauer Pille, Symbole bleiben schwarz. Die Linse mit Regenbogen-Saum gibt es nur beim Wischen. */
+:root{--lg-tint:rgba(255,255,255,.94);--lg-pill:rgba(0,0,0,.065);--lg-shadow:0 6px 22px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-tint:rgba(28,28,30,.94);--lg-pill:rgba(255,255,255,.12);--lg-shadow:0 6px 24px rgba(0,0,0,.5)}}
+.lg-tabbar::before{-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9)}
+@media (prefers-color-scheme:dark){.lg-tabbar::before{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.08)}}
+.lg-tabbar::after{display:none}
+.lg-tabbar a[aria-current="true"],.lg-tabbar button[aria-current="true"]{color:var(--lg-fg)}
+.lg-tabbar a,.lg-tabbar button{font-size:10.5px;font-weight:600}
+#tnav.lg-tabbar a{font-size:9.5px}
+
 </style>
 </head>
 <body class="m-start">
@@ -1714,16 +1993,30 @@ body.running #runbar>*{width:100%;max-width:560px;margin-left:auto;margin-right:
 </main>
 
 <div id="runbar"></div>
+<button id="chfab" type="button" hidden aria-label="Tages-Challenge">
+  <span class="cf-ring" aria-hidden="true"></span><span class="cf-ring r2" aria-hidden="true"></span>
+  <span class="cf-disc" aria-hidden="true"></span>
+  <svg class="cf-art" viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <linearGradient id="cfBolt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffe7cf"/><stop offset="1" stop-color="#ffd2a6"/></linearGradient>
+    </defs>
+    <circle class="cf-circ" cx="50" cy="50" r="28"/>
+    <g class="cf-bolt"><path class="cf-cut" d="M69 3 31 57l20-5-14 45 40-55-21 5Z"/><path d="M69 3 31 57l20-5-14 45 40-55-21 5Z" fill="url(#cfBolt)"/><path d="M69 3 51 52l-20 5Z" fill="#fff"/></g>
+  </svg>
+  <span class="cf-tag" aria-hidden="true">Challenge!</span>
+  <span class="cf-n" aria-hidden="true"></span>
+</button>
 
-<nav id="pnav" aria-label="Bereiche">
-  <div class="in" style="grid-template-columns:repeat(3,1fr)">
+
+<nav id="pnav" class="lg-tabbar" aria-label="Bereiche">
+  <div class="in lg-in">
     <a href="#training" data-v="training"><svg viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12l1-8Z"/></svg>Training</a>
     <a href="#uebungen" data-v="uebungen"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Übungen</a>
     <a href="#ich" data-v="ich"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg>Ich</a>
   </div>
 </nav>
-<nav id="tnav" aria-label="Trainer-Bereiche">
-  <div class="in">
+<nav id="tnav" class="lg-tabbar" aria-label="Trainer-Bereiche">
+  <div class="in lg-in">
     <a href="#" data-ttab="spieler"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16 5.2a3 3 0 0 1 0 5.8M18 14.6c1.6.7 2.6 2.4 3 4.9"/></svg>Übersicht</a>
     <a href="#" data-ttab="einheiten"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Einheiten</a>
     <a href="#" data-ttab="challenge"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.4M17 6h2.5a2.5 2.5 0 0 1-2.6 3.4M12 13v3.5M8.5 20h7M9.5 16.5h5"/></svg>Challenge</a>

@@ -39,6 +39,8 @@ function nl2br(s){return String(s||'').replace(/\n/g,'<br>');}
 /* ---------- Symbole als SVG: sitzen auf jedem Handy exakt mittig ---------- */
 function svgI(d,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
 var IC={
+  hourglass:svgI('<path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 6 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 6-4.5 9s4.5 4.5 4.5 9"/><path d="M9.5 18.5h5"/>'),
+  bolt:svgI('<path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12l1-8Z"/>'),
   clock:svgI('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   pause:svgI('<path d="M9 6v12M15 6v12"/>'),
   back:svgI('<path d="M15 5l-7 7 7 7"/>'), chev:svgI('<path d="M9 5l7 7-7 7"/>'),
@@ -85,7 +87,7 @@ function refreshFromServer(){
     if(r===null){profileGone();return;}
     if(!pending()){
       var srv=norm(r.data);
-      if((srv.t||0)>(S.t||0)&&!RUN){S=srv;try{localStorage.setItem(lk(),JSON.stringify(S));}catch(e){} RUN=(S.run&&ALLSESS[S.run.sid])?S.run:null; renderAll();}
+      if((srv.t||0)>(S.t||0)&&!RUN){S=srv;try{localStorage.setItem(lk(),JSON.stringify(S));}catch(e){} RUN=null; S.run=null; renderAll();}
     }
     applyCoach(r.coach); renderBanner(); renderNotes();
     if(pending()) pushSync(); else setSync('ok');
@@ -192,11 +194,30 @@ function vidURL(id){
     .catch(function(){ delete VIDPEND[id]; return null; });
   return VIDPEND[id];
 }
-function vidTag(u){ return '<video src="'+u+'" autoplay loop muted playsinline disablepictureinpicture preload="auto" aria-label="Video zur Übung"></video>'; }
-function exMedia(id,tag,n){ var e=EX[id], f=figHTML(id,tag,n); if(!e||!e.vid) return f;
-  return '<div class="exmedia" data-vid="'+e.vid+'">'+(VIDURL[e.vid]?vidTag(VIDURL[e.vid]):'<div class="vidwait"><span></span></div>')+'</div>'+f; }
-function loadVids(){ [].forEach.call(document.querySelectorAll('.exmedia[data-vid]'),function(el){ if(el.querySelector('video')) return; var id=el.dataset.vid;
-  vidURL(id).then(function(u){ if(!el.isConnected) return; if(u){ el.innerHTML=vidTag(u); var v=el.querySelector('video'); if(v){ v.muted=true; var p=v.play(); if(p&&p.catch) p.catch(function(){}); } } else el.remove(); }); }); }
+/* Videos laufen wie ein GIF: stumm, in Schleife, ohne Bedienelemente. Jedes Video gibt es nur einmal als Element (VIDEL);
+   beim Neuzeichnen wird dasselbe Element wieder eingesetzt, so springt und flackert nichts zwischen den Sätzen.
+   Bis das Video bereit ist, steht die Skizze da, dann blendet das Video weich darüber. */
+var VIDEL={}, VIO=null, REDUCE=false; try{ REDUCE=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+function vidPlay(v){ if(!v||REDUCE) return; v.muted=true; var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+function vidEl(id,u){
+  var v=VIDEL[id]; if(v) return v;
+  v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.loop=true; v.playsInline=true; v.autoplay=!REDUCE; v.preload='auto';
+  v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.setAttribute('disablepictureinpicture',''); v.setAttribute('aria-hidden','true');
+  v.addEventListener('loadeddata',function(){ v.dataset.ok='1'; if(v.videoWidth&&v.videoHeight) v.dataset.ar=(v.videoWidth/v.videoHeight).toFixed(4); var box=v.parentNode; if(box&&box.classList) vidReady(box,v); });
+  if(REDUCE) v.addEventListener('click',function(){ if(v.paused) v.play(); else v.pause(); });
+  v.src=u; VIDEL[id]=v; return v; }
+function vidReady(box,v){ if(v.dataset.ar) box.style.setProperty('--ar',v.dataset.ar); box.classList.add('ready'); if(!VIO) vidPlay(v); else VIO.observe(box); }
+if(window.IntersectionObserver) VIO=new IntersectionObserver(function(en){ en.forEach(function(x){ var v=x.target.querySelector('video'); if(!v) return; if(x.isIntersecting) vidPlay(v); else v.pause(); }); },{threshold:.2});
+function exMedia(id,tag,n){ var e=EX[id], f=figHTML(id,tag,n); if(!e||!e.vid) return f; var v=VIDEL[e.vid], ok=v&&v.dataset.ok;
+  return '<div class="exmedia'+(ok?' ready':'')+'" data-vid="'+e.vid+'"'+(ok&&v.dataset.ar?' style="--ar:'+v.dataset.ar+'"':'')+'><div class="exm-fig">'+f+'</div></div>'; }
+function loadVids(){ [].forEach.call(document.querySelectorAll('.exmedia[data-vid]'),function(box){ if(box.querySelector('video')||!box.getClientRects().length) return; var id=box.dataset.vid;
+  function put(u){ if(!box.isConnected||!u) return; var v=vidEl(id,u); box.appendChild(v); if(v.dataset.ok) vidReady(box,v); }
+  if(VIDURL[id]) put(VIDURL[id]); else vidURL(id).then(put); }); }
+/* Beim Wechsel zwischen Training, Übungen und Ich das Video in den sichtbaren Bereich holen */
+window.addEventListener('hashchange',function(){ setTimeout(loadVids,60); });
+document.addEventListener('toggle',function(e){ if(e.target&&e.target.tagName==='DETAILS'&&e.target.open) setTimeout(loadVids,30); },true);
+/* Videos der nächsten Übungen schon vorab laden, damit sie im Workout sofort laufen */
+function prefetchVids(s){ STEPS(s).forEach(function(st){ var e=st.ex&&EX[st.ex]; if(e&&e.vid) vidURL(e.vid).then(function(u){ if(u) vidEl(e.vid,u); }); }); }
 /* Videos nach jedem Neuzeichnen nachladen */
 (function(){ var a=renderTrainer, b=renderEx; renderTrainer=function(){ a.apply(this,arguments); loadVids(); }; renderEx=function(){ b.apply(this,arguments); loadVids(); }; })();
 /* Video auswählen, 5 Sekunden festlegen, verkleinern, hochladen */
@@ -335,7 +356,7 @@ function startPlayer(name,data,coach){
 function startParent(){ MODE='parent'; PLAYER=null; S=blankS(); COACH={}; bootApp(); fetchContent(); }
 function bootApp(){
   document.body.className='m-app';
-  RUN=(S.run&&ALLSESS[S.run.sid])?S.run:null; loadA(); pendingOpen=null; LOGALL=false; EXQ=''; var q=document.getElementById('exq'); if(q) q.value='';
+  RUN=null; if(S.run){ S.run=null; save(); } loadA(); pendingOpen=null; LOGALL=false; EXQ=''; var q=document.getElementById('exq'); if(q) q.value='';
   renderModebar(); renderBanner(); renderAll();
   if(VIEWS.indexOf(location.hash.replace('#',''))<0) location.hash='training';
   show(); loadMedia();
@@ -383,7 +404,7 @@ function renderTrainer(){
   var h=ED?(ED.kind==='ex'?edExHTML():edSessHTML()):{spieler:tPlayers,einheiten:tSessions,challenge:tChallenge,uebungen:tExercises,team:tTeam}[TTAB]();
   document.getElementById('v-trainer').innerHTML=h; autosizeAll(); syncBack();
   document.body.classList.toggle('editing',!!ED);
-  [].forEach.call(document.querySelectorAll('#tnav a'),function(a){a.classList.toggle('on',a.dataset.ttab===TTAB);});
+  [].forEach.call(document.querySelectorAll('#tnav a'),function(a){a.classList.toggle('on',a.dataset.ttab===TTAB); a.setAttribute('aria-current',a.dataset.ttab===TTAB?'true':'false');});
 }
 function switchTab(t){
   if(t===TTAB&&!ED&&!TSEL){window.scrollTo(0,0);return;}
@@ -433,22 +454,28 @@ function cmpHTML(){
   return h+'</tbody></table></div></div>';
 }
 function tChallenge(){
-  var h='<h1 class="lt">Challenge</h1>', L=chList().slice().sort(function(a,b){return a.from<b.from?1:a.from>b.from?-1:0;}), t=today();
+  var t=today(), all=chList().slice(), h='<h1 class="lt">Challenge</h1>';
+  var L=all.filter(function(c){return c.from===t;}).concat(all.filter(function(c){return c.from>t;}).sort(function(a,b){return a.from<b.from?-1:1;}), all.filter(function(c){return c.from<t;}).sort(function(a,b){return a.from<b.from?1:-1;}));
+  var nPlan=all.filter(function(c){return c.from>t;}).length, lastSec='';
   if(CHED) h+=chEdHTML();
   else h+='<div class="addrow one"><button class="btn" data-chnew="1">+ Neue Challenge</button></div>';
   if(!L.length&&!CHED) h+='<div class="card restday"><b>Noch keine Challenge</b><span class="note">Zwei- oder dreimal pro Woche eine kurze Aufgabe stellen, zum Beispiel „So viele Liegestütze wie möglich in 2 Minuten“. Die Spieler sehen sie oben im Training und tragen ihr Ergebnis ein.</span></div>';
   L.forEach(function(c){
-    var rk=chRank(c), on=c.from<=t&&t<=(c.to||c.from), fut=c.from>t, hasG=typeof c.goal==='number';
+    var rk=chRank(c), on=c.from===t, fut=c.from>t, hasG=typeof c.goal==='number', ended=c.from<t;
+    var sec=on?'Heute':fut?'Geplant <small>'+nPlan+'</small>':'Vorbei'; if(sec!==lastSec){ h+='<h2 class="sh">'+sec+'</h2>'; lastSec=sec; }
     var met=rk.filter(function(x){return chMet(c,x.v)===true;}).length;
-    h+='<div class="card tch'+(on?' live':'')+'"><div class="ts-h"><div class="ts-t"><span class="kick">'+(on?'Läuft gerade':fut?'Geplant':'Vorbei')+' · '+fmtD(c.from).slice(0,6)+(c.to&&c.to!==c.from?' bis '+fmtD(c.to).slice(0,6):'')+'</span>'+(c.title?'<h3 class="ch-title">'+c.title+'</h3>':'')+'<p class="ch-text'+(c.title?' sub':'')+'">'+nl2br(c.text)+'</p>'+
+    /* Nach dem Ende zählt, wer nicht mitgemacht hat, als nicht geschafft */
+    var notN=ended?TL.length-(hasG?met:0)-(hasG?0:rk.length):(hasG?rk.length-met:null);
+    h+='<div class="card tch'+(on?' live':'')+'"><div class="ts-h"><div class="ts-t"><span class="kick">'+(on?'Läuft heute':fut?'Geplant':'Vorbei')+' · '+wdD(c.from)+'</span>'+(c.title?'<h3 class="ch-title">'+c.title+'</h3>':'')+'<p class="ch-text'+(c.title?' sub':'')+'">'+nl2br(c.text)+'</p>'+
       '<p class="tag">'+(c.type==='time'?'Zeit':'Anzahl'+(c.unit?' ('+c.unit+')':''))+(hasG?' · Ziel: '+chGoalTxt(c):'')+'</p></div><button class="ibtn" data-chmenu="'+c.id+'" aria-label="Weitere Aktionen">'+IC.more+'</button></div>';
-    h+='<div class="chstats"><div><b>'+rk.length+'<small>/'+TL.length+'</small></b><span>mitgemacht</span></div><div><b class="okc">'+(hasG?met:'–')+'</b><span>geschafft</span></div><div><b class="noc">'+(hasG?rk.length-met:'–')+'</b><span>nicht geschafft</span></div></div>';
+    if(fut){ h+='</div>'; return; }
+    h+='<div class="chstats"><div><b>'+rk.length+'<small>/'+TL.length+'</small></b><span>mitgemacht</span></div><div><b class="okc">'+(hasG?met:'–')+'</b><span>geschafft</span></div><div><b class="noc">'+(notN==null?'–':notN)+'</b><span>nicht geschafft</span></div></div>';
     if(!hasG) h+='<div class="chgoal"><label class="f" for="chg-'+c.id+'">Ziel eintragen</label><div class="chg-row"><input type="'+(c.type==='time'?'text':'number')+'" id="chg-'+c.id+'" inputmode="numeric" placeholder="'+(c.type==='time'?'z. B. 2:30':'z. B. 40')+'"><button class="btn primary" data-chgoal="'+c.id+'">Speichern</button></div><p class="hint">Ohne Ziel sehen die Spieler nicht, ob sie es geschafft haben.</p></div>';
     if(rk.length){
       var open=CHOPEN===c.id, top=open?rk:rk.slice(0,8);
       h+='<ol class="chres-l">'+top.map(function(x){var m=chMet(c,x.v); return '<li class="'+(m===true?'ok':m===false?'no':'')+'"><span class="crn">'+x.rank+'.</span><span class="nm">'+esc(x.name)+'</span><b>'+chFmt(c,x.v)+'</b><span class="cri" aria-label="'+(m===true?'geschafft':m===false?'nicht geschafft':'kein Ziel')+'">'+(m===true?IC.check:m===false?'–':'')+'</span></li>';}).join('')+'</ol>';
       var miss=TL.filter(function(p){return !rk.some(function(x){return x.id===p.id;});}).map(function(p){return esc(p.name);});
-      if(open&&miss.length) h+='<p class="note" style="margin:8px 0 0">Noch nicht dabei: '+miss.join(', ')+'</p>';
+      if(open&&miss.length) h+='<p class="note" style="margin:8px 0 0">'+(ended?'Nicht mitgemacht, zählt als nicht geschafft: ':'Noch nicht dabei: ')+miss.join(', ')+'</p>';
       if(rk.length>8||miss.length) h+='<button class="lnk" data-chopen="'+c.id+'">'+(open?'Weniger anzeigen':'Alle '+rk.length+' Ergebnisse'+(miss.length?' und wer fehlt':''))+'</button>';
     }
     h+='</div>';
@@ -466,8 +493,9 @@ function chEdHTML(){
       '<div class="ch-time ed-goal"><label><input type="number" min="0" max="300" inputmode="numeric" id="ch-gm" value="'+(typeof c.goal==='number'?Math.floor(c.goal/60):'')+'" placeholder="0"><span>Min</span></label><b class="ch-sep" aria-hidden="true">:</b><label><input type="number" min="0" max="59" inputmode="numeric" id="ch-gs" value="'+(typeof c.goal==='number'?('0'+c.goal%60).slice(-2):'')+'" placeholder="00"><span>Sek</span></label></div>'
       :'<input type="number" id="ch-goal" min="0" max="99999" inputmode="numeric" value="'+(typeof c.goal==='number'?c.goal:'')+'" placeholder="z. B. 40">')+
     '<p class="hint">Wer das Ziel erreicht, hat die Challenge geschafft. Die Spieler sehen es am Tag danach. Du kannst das Ziel auch später eintragen oder ändern.</p>'+
-    '<div class="g2"><div><label class="f" for="ch-from">Ab</label><input type="date" id="ch-from" value="'+(c.from||today())+'"></div><div><label class="f" for="ch-to">Bis</label><input type="date" id="ch-to" value="'+(c.to||c.from||today())+'"></div></div>'+
-    '<p class="hint">Meist ein Tag. Die Challenge erscheint nur in diesem Zeitraum oben im Training.</p>'+
+    '<label class="f" for="ch-from">Tag</label><input type="date" id="ch-from" value="'+(c.from||today())+'">'+
+    '<p class="hint">Pro Tag gibt es eine Challenge. Du kannst sie schon Wochen vorher anlegen. Die Spieler sehen sie erst an diesem Tag und können sie nur an diesem Tag machen.'+
+      (function(){ var up=chList().filter(function(x){return x.from>=today()&&x.id!==c.id;}).map(function(x){return x.from;}).sort().slice(0,8); return up.length?' Schon belegt: '+up.map(function(d){return fmtD(d).slice(0,6);}).join(', ')+'.':''; })()+'</p>'+
     '<div class="sheet-acts" style="margin-top:14px"><button class="btn" data-chcancel="1">Abbrechen</button><button class="btn primary" data-chput="1">Speichern</button></div></div>';
 }
 function chReadEd(){
@@ -475,7 +503,7 @@ function chReadEd(){
   var g=document.getElementById('ch-goal'), gm=document.getElementById('ch-gm'), gs=document.getElementById('ch-gs');
   if(g) CHED.goal=g.value===''?null:Math.max(0,parseInt(g.value,10)||0);
   if(gm||gs){ var mm=parseInt(gm&&gm.value||'',10), ss=parseInt(gs&&gs.value||'',10); CHED.goal=(isNaN(mm)&&isNaN(ss))?null:(mm||0)*60+Math.min(59,ss||0); }
-  var f=document.getElementById('ch-from'), t=document.getElementById('ch-to'); if(f) CHED.from=f.value; if(t) CHED.to=t.value;
+  var f=document.getElementById('ch-from'); if(f){ CHED.from=f.value; CHED.to=f.value; }
 }
 
 /* ----- Tab Spieler ----- */
@@ -924,7 +952,7 @@ VT.addEventListener('click',function(e){
   if(d.tview){NAVFX=d.tview==='vergleich'?'fwd':'back'; TVIEW=d.tview; renderTrainer(); return;}
   if(d.vsort){ if(VSORT.k===d.vsort) VSORT.dir=-VSORT.dir; else {VSORT.k=d.vsort; VSORT.dir=+d.vdef;} renderTrainer(); return; }
   /* Challenge */
-  if(d.chnew){CHED={type:'count',unit:'',text:'',from:today(),to:today()}; NAVFX='fwd'; renderTrainer(); var ct=document.getElementById('ch-text'); if(ct) ct.focus(); return;}
+  if(d.chnew){var fd=nextFreeDay(); CHED={type:'count',unit:'',text:'',from:fd,to:fd}; NAVFX='fwd'; renderTrainer(); var ct=document.getElementById('ch-text'); if(ct) ct.focus(); return;}
   if(d.chtype){chReadEd(); if(CHED.type!==d.chtype) CHED.goal=null; CHED.type=d.chtype; renderTrainer(); return;}
   if(d.chgoal){ var gc=chList().filter(function(x){return x.id===d.chgoal;})[0], gi=document.getElementById('chg-'+d.chgoal); if(!gc||!gi) return; var gv=parseInt(gi.value,10);
     if(gc.type==='time'){ var gp=String(gi.value).split(':'); gv=gp.length>1?(parseInt(gp[0],10)||0)*60+(parseInt(gp[1],10)||0):parseInt(gp[0],10); }
@@ -932,14 +960,17 @@ VT.addEventListener('click',function(e){
     b.classList.add('busy'); saveContent(function(c){(c.challenges||[]).forEach(function(x){if(x.id===gc.id) x.goal=gv;});},'Ziel gespeichert'); return; }
   if(d.chcancel){CHED=null; NAVFX='back'; renderTrainer(); return;}
   if(d.chopen){CHOPEN=CHOPEN===d.chopen?null:d.chopen; renderTrainer(); return;}
-  if(d.chput){chReadEd(); var ce={id:CHED.id||newId('c'),title:escT(CHED.title),text:escT(CHED.text),type:CHED.type==='time'?'time':'count',unit:CHED.type==='time'?'':escT(CHED.unit),from:CHED.from||today(),to:CHED.to||CHED.from||today()}; if(typeof CHED.goal==='number') ce.goal=CHED.goal;
-    if(!ce.text){toast('Bitte schreib die Aufgabe hinein.',1);return;} if(ce.to<ce.from) ce.to=ce.from;
+  if(d.chput){chReadEd(); var ce={id:CHED.id||newId('c'),title:escT(CHED.title),text:escT(CHED.text),type:CHED.type==='time'?'time':'count',unit:CHED.type==='time'?'':escT(CHED.unit),from:CHED.from||today()}; ce.to=ce.from; if(typeof CHED.goal==='number') ce.goal=CHED.goal;
+    if(!ce.text){toast('Bitte schreib die Aufgabe hinein.',1);return;}
+    var clash=chList().filter(function(x){return x.id!==ce.id&&x.from===ce.from;})[0];
+    if(clash){toast('Am '+fmtD(ce.from)+' gibt es schon eine Challenge ('+(clash.title||'ohne Namen')+'). Pro Tag geht nur eine.',1);return;}
     b.classList.add('busy'); var isNew=!CHED.id;
     saveContent(function(c){var L=Array.isArray(c.challenges)?c.challenges:[]; var i=-1; L.forEach(function(x,k){if(x.id===ce.id)i=k;}); if(i>=0) L[i]=ce; else L.push(ce); c.challenges=L;},isNew?'Challenge veröffentlicht':'Challenge gespeichert').then(function(ok){if(ok){CHED=null; renderTrainer();}});
     return;}
   if(d.chmenu){var mc=chList().filter(function(x){return x.id===d.chmenu;})[0]; if(!mc) return;
-    openSheet('<h3 class="sh-t">'+(mc.title||'Challenge')+'</h3><p class="note" style="margin:-6px 0 12px">'+mc.text.slice(0,90)+'</p><div class="menu"><button data-tp="chedt='+mc.id+'"><span>'+IC.edit+'</span>Bearbeiten</button><button data-tp="chdel='+mc.id+'"><span style="color:var(--bad-t)">'+IC.x+'</span>Löschen</button></div><button class="btn" style="width:100%;margin-top:12px" data-sclose="1">Schließen</button>');
+    openSheet('<h3 class="sh-t">'+(mc.title||'Challenge')+'</h3><p class="note" style="margin:-6px 0 12px">'+mc.text.slice(0,90)+'</p><div class="menu"><button data-tp="chedt='+mc.id+'"><span>'+IC.edit+'</span>Bearbeiten</button><button data-tp="chdup='+mc.id+'"><span>'+IC.copy+'</span>Für einen anderen Tag kopieren</button><button data-tp="chdel='+mc.id+'"><span style="color:var(--bad-t)">'+IC.x+'</span>Löschen</button></div><button class="btn" style="width:100%;margin-top:12px" data-sclose="1">Schließen</button>');
     return;}
+  if(d.chdup){var uc=chList().filter(function(x){return x.id===d.chdup;})[0]; if(uc){ var nc=clone(uc); delete nc.id; nc.from=nc.to=nextFreeDay(); delete nc.goal; if(typeof uc.goal==='number') nc.goal=uc.goal; CHED=nc; NAVFX='fwd'; renderTrainer(); window.scrollTo(0,0); toast('Kopie für '+fmtD(nc.from)+'. Tag bei Bedarf ändern.'); } return;}
   if(d.chedt){var ec=chList().filter(function(x){return x.id===d.chedt;})[0]; if(ec){CHED=clone(ec); NAVFX='fwd'; renderTrainer(); window.scrollTo(0,0);} return;}
   if(d.chdel){var dc=chList().filter(function(x){return x.id===d.chdel;})[0]; if(!dc) return;
     askSheet('Challenge löschen?','Die Ergebnisse der Spieler werden dann nicht mehr angezeigt.','Löschen','Behalten',function(){saveContent(function(c){c.challenges=(Array.isArray(c.challenges)?c.challenges:[]).filter(function(x){return x.id!==dc.id;});},'Challenge gelöscht');});
@@ -1058,10 +1089,14 @@ function renderNotes(){
 
 /* ---------- Tages-Challenge ---------- */
 function chList(){return Array.isArray(CONTENT.challenges)?CONTENT.challenges:[];}
-function chActive(){var t=today(); return chList().filter(function(c){return c.from<=t&&t<=(c.to||c.from);});}
+/* Jede Challenge gilt genau einen Tag (from). Pro Tag gibt es höchstens eine. */
+function chActive(){var t=today(); return chList().filter(function(c){return c.from===t;});}
+function chOn(day){return chList().filter(function(c){return c.from===day;})[0]||null;}
+function nextFreeDay(){ var d=new Date(); for(var k=0;k<400;k++){ var key=ymd(d); if(!chOn(key)) return key; d.setDate(d.getDate()+1);} return today(); }
 function chVal(c,v){ if(v==null||v==='') return '–'; return c.type==='time'?fmtT(v):String(v); }
 function chFmt(c,v){ if(v==null||v==='') return '–'; return c.type==='time'?fmtT(v)+' min':(v+(c.unit?' '+c.unit:'')); }
 /* Ziel erreicht? Anzahl: mindestens das Ziel. Zeit: höchstens das Ziel (schneller ist besser). null = noch kein Ziel */
+function wdD(d){ var x=new Date(d+'T12:00:00'); return ['So','Mo','Di','Mi','Do','Fr','Sa'][x.getDay()]+', '+fmtD(d).slice(0,6); }
 function chMet(c,v){ if(typeof c.goal!=='number'||typeof v!=='number') return null; return c.type==='time'?v<=c.goal:v>=c.goal; }
 function chGoalTxt(c){ return typeof c.goal==='number'?chFmt(c,c.goal):''; }
 /* Ergebnisse von früheren Tagen, die der Spieler noch nicht gesehen hat */
@@ -1082,6 +1117,7 @@ function renderChallenge(){
     h+='<div class="card chres '+(ok?'ok':'no')+'"><span class="chr-i" aria-hidden="true">'+(ok?IC.check:'–')+'</span><div class="chr-t"><span class="kick">'+(c.title||'Challenge')+' · '+fmtD(r.d).slice(0,6)+'</span><b>'+(ok?'Geschafft! Ziel erreicht.':'Diesmal nicht geschafft.')+'</b>'+
       '<span>Ziel: '+chGoalTxt(c)+' · Du: '+chFmt(c,r.v)+'</span>'+(ok?'':'<span>Beim nächsten Mal klappt es. Dranbleiben!</span>')+'</div><button class="btn sm" data-chseen="'+c.id+'">OK</button></div>'; });
   L.forEach(function(c){var r=S.ch&&S.ch[c.id];
+    if(!r) return; /* offene Challenges stehen hinter dem orangen Blitz-Knopf */
     if(r&&CHEDIT!==c.id){ var later=r.d===today()||chMet(c,r.v)===null;
       h+='<div class="card chall done"><span class="ch-ok" aria-hidden="true">'+IC.check+'</span><div class="ch-dt"><b>Eingetragen: '+chFmt(c,r.v)+'</b><span>'+(later?'Ob du das Ziel geschafft hast, siehst du morgen hier.':(chMet(c,r.v)?'Ziel geschafft ✓':'Ziel diesmal nicht geschafft'))+'</span></div><button class="lnk" data-chedit="'+c.id+'">Ändern</button></div>'; return; }
     h+='<div class="card chall"><div class="ch-band" aria-hidden="true"></div><div class="ch-top"><span class="kick">Tages-Challenge</span>'+(r?'':'<b class="ch-bang" aria-hidden="true">!</b>')+'</div>'+
@@ -1091,21 +1127,111 @@ function renderChallenge(){
   });
   el.innerHTML=h;
   var tab=document.querySelector('#pnav [data-v=training]'); if(tab) tab.classList.toggle('badge',chOpen()>0||chNews().length>0);
+  renderChFab();
 }
-document.getElementById('chall').addEventListener('click',function(e){
+/* Blitz-Knopf unten rechts. Offene Challenge: leuchtet und lebt. Erledigt: steht ruhig da.
+   Ein Tipp öffnet die heutige Challenge und den Kalender mit allen bisherigen Challenges. */
+function renderChFab(){
+  var f=document.getElementById('chfab'); if(!f) return;
+  var pl=MODE==='player'||MODE==='parent', n=pl?chOpen():0, any=pl&&chList().some(function(c){return c.from<=today();});
+  if(!any||RUN){ f.hidden=true; f.classList.remove('in'); return; }
+  var was=f.hidden, wasLive=f.classList.contains('live'); f.hidden=false;
+  f.classList.toggle('live',n>0); f.classList.toggle('calm',n===0);
+  f.querySelector('.cf-n').textContent=n>1?n:''; f.classList.toggle('many',n>1);
+  f.setAttribute('aria-label',n>1?n+' Challenges offen':n===1?'Challenge offen':'Tages-Challenges ansehen');
+  if(was||(n>0&&!wasLive)){ f.classList.remove('in'); void f.offsetWidth; f.classList.add('in'); }
+}
+/* Kalender wie bei chess.com: Haken = geschafft, Kreuz = nicht geschafft oder verpasst, Punkt = eingetragen, wartet auf das Ergebnis */
+var CHCAL=null;
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function dayState(day){
+  /* Zukunft verrät nichts. Vergangen ohne Eintrag = nicht geschafft. Eingetragen, aber noch nicht bewertet = Sanduhr. */
+  var t=today(); if(day>t) return null; var c=chOn(day); if(!c) return null;
+  var r=S.ch&&S.ch[c.id], k;
+  if(day===t) k=r?'wait':'open';
+  else if(!r) k='no';
+  else { var m=chMet(c,r.v); k=m===true?'ok':m===false?'no':'wait'; }
+  return {st:k,c:c,r:r,res:[{c:c,k:k,r:r}]};
+}
+/* Kalender wie bei chess.com: Monate untereinander, jede Woche eine Reihe Kästchen mit der Zahl darunter.
+   Grün mit Haken = geschafft, rot mit Kreuz = nicht geschafft oder verpasst, orange umrandet = heute,
+   grau = keine Challenge. Ein Tipp auf einen Tag zeigt darunter die Challenge dieses Tages. */
+var MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+var CHVIEW=null;
+/* Kalender: 3 Monate zurück bis 3 Monate voraus. Beim Öffnen steht der heutige Tag in der Mitte. */
+function monthHTML(y,m,t){
+  var first=new Date(y,m,1), days=new Date(y,m+1,0).getDate(), off=(first.getDay()+6)%7;
+  var h='<div class="cm"><h4 class="cm-h">'+MN[m]+' '+y+'</h4><div class="cm-g">'+['Mo','Di','Mi','Do','Fr','Sa','So'].map(function(x){return '<span class="wd">'+x+'</span>';}).join('');
+  for(var i=0;i<off;i++) h+='<span></span>';
+  for(var dd=1;dd<=days;dd++){ var key=ymd(new Date(y,m,dd)), ds=dayState(key), st=ds?ds.st:'nil', icon='';
+    if(st==='ok') icon=IC.check; else if(st==='no') icon=IC.x; else if(st==='wait') icon=IC.hourglass;
+    h+='<button class="cd s-'+st+(key===t?' today':'')+(CHCAL&&key===CHCAL.sel?' sel':'')+(key>t?' fut':'')+'" data-chday="'+key+'" aria-label="'+dd+'. '+MN[m]+(ds?', '+({ok:'geschafft',no:'nicht geschafft',wait:'eingetragen, Ergebnis morgen',open:'Challenge offen'})[st]:'')+'"><span class="cbox">'+icon+'</span><span class="cn">'+dd+'</span></button>'; }
+  return h+'</div></div>';
+}
+function chStreak(){ var n=0, d=new Date(), t=today(); for(var k=0;k<400;k++){ var key=ymd(d), ds=dayState(key);
+    if(ds){ if(ds.st==='ok') n++; else if(!(key===t)) { if(ds.st==='no') break; } } d.setDate(d.getDate()-1); } return n; }
+function chCalHTML(){
+  var t=today(), now=new Date(), y=now.getFullYear(), m=now.getMonth()-3, h='<div class="ccal2">';
+  for(var k=0;k<7;k++){ var dt=new Date(y,m+k,1); h+=monthHTML(dt.getFullYear(),dt.getMonth(),t); }
+  return h+'</div>';
+}
+/* Kurzinfo zum angetippten Tag. Die ganze Challenge gibt es erst nach „Los“. */
+function chDayHTML(day){
+  var t=today(), lab=(day===t?'Heute':wdD(day));
+  if(day>t) return '<p class="kick">'+lab+'</p><p class="cdi">Die Challenge für diesen Tag siehst du erst am Tag selbst.</p>';
+  var ds=dayState(day);
+  if(!ds) return '<p class="kick">'+lab+'</p><p class="cdi">'+(day===t?'Heute gibt es keine Challenge.':'An diesem Tag gab es keine Challenge.')+'</p>';
+  var c=ds.c, r=ds.r, ti='<b class="cdt">'+(c.title||'Tages-Challenge')+'</b>';
+  if(ds.st==='open') return '<p class="kick">'+lab+'</p>'+ti+'<p class="cdi">'+esc(unesc(c.text)).slice(0,90)+(c.text.length>90?' …':'')+'</p><button class="btn primary cdgo" data-chgo="'+c.id+'">'+IC.bolt+'Los geht’s</button>';
+  if(ds.st==='wait') return '<p class="kick">'+lab+'</p>'+ti+'<p class="cdi cd-wait">'+IC.hourglass+'<span>Eingetragen: '+chFmt(c,r.v)+'. Ob du die Challenge geschafft hast, erfährst du '+(day===t?'morgen':'bald')+'.</span></p>'+(day===t?'<button class="btn cdgo" data-chgo="'+c.id+'">Ansehen oder ändern</button>':'');
+  if(ds.st==='ok') return '<p class="kick">'+lab+'</p>'+ti+'<p class="cdi cd-ok">'+IC.check+'<span>Geschafft · Du: '+chFmt(c,r.v)+(typeof c.goal==='number'?' · Ziel: '+chGoalTxt(c):'')+'</span></p>';
+  return '<p class="kick">'+lab+'</p>'+ti+'<p class="cdi cd-no">'+IC.x+'<span>'+(r?'Nicht geschafft · Du: '+chFmt(c,r.v)+(typeof c.goal==='number'?' · Ziel: '+chGoalTxt(c):''):'Nicht mitgemacht, zählt als nicht geschafft')+'</span></p>';
+}
+/* Die ganze Challenge, nach „Los“: nur noch sie im Fenster */
+function chFullHTML(c){
+  var r=S.ch&&S.ch[c.id];
+  return '<div id="chsheet" class="chfull"><button class="lnk chback" data-chback="1">'+IC.back+'Kalender</button>'+
+    '<div class="chf-hero"><span class="chs-bolt big" aria-hidden="true">'+IC.bolt+'</span><p class="kick">Tages-Challenge · heute</p><h2 class="chf-t">'+(c.title||'Tages-Challenge')+'</h2></div>'+
+    '<p class="chf-text">'+nl2br(c.text)+'</p>'+
+    '<ul class="chf-info"><li><b>So trägst du ein</b><span>'+(c.type==='time'?'Deine Zeit in Minuten und Sekunden. Schneller ist besser.':'Wie viele '+(c.unit||'Wiederholungen')+' du geschafft hast. Mehr ist besser.')+'</span></li>'+
+    '<li><b>Nur heute</b><span>Die Challenge gilt nur heute. Wer nicht mitmacht, hat sie nicht geschafft.</span></li>'+
+    '<li><b>Ergebnis</b><span>Morgen siehst du im Kalender, ob du das Ziel geschafft hast.</span></li></ul>'+
+    (r?'<p class="cdi cd-wait" style="margin:0 0 10px">'+IC.hourglass+'<span>Schon eingetragen: '+chFmt(c,r.v)+'. Du kannst es bis heute Abend ändern.</span></p>':'')+
+    chInputHTML(c,r&&r.v)+(MODE==='parent'?'<p class="note" style="margin:8px 0 0">In der Vorschau wird nichts gespeichert.</p>':'')+'</div>';
+}
+function chSheetHTML(){
+  if(CHVIEW){ var cv=chList().filter(function(x){return x.id===CHVIEW;})[0]; if(cv&&cv.from===today()) return chFullHTML(cv); CHVIEW=null; }
+  var k=chStreak();
+  return '<div id="chsheet"><div class="chs-top"><span class="chs-bolt" aria-hidden="true">'+IC.bolt+'</span><h3 class="sh-t" style="margin:0">Challenges</h3>'+(k?'<span class="chs-streak">'+IC.check+k+' geschafft in Folge</span>':'')+'</div>'+
+    chCalHTML()+'<div class="chs-day'+(CHCAL&&CHCAL.sel?'':' hint')+'">'+(CHCAL&&CHCAL.sel?chDayHTML(CHCAL.sel):'<p class="cdi">Tippe auf einen Tag.</p>')+'</div></div>';
+}
+function chScrollToday(){ var c=document.querySelector('#chsheet .ccal2'), d=c&&c.querySelector('.cd.today'); if(d) c.scrollTop=d.offsetTop-c.offsetTop-c.clientHeight/2+d.offsetHeight/2; }
+function openChSheet(keep){
+  if(document.getElementById('chsheet')){ var sc=document.querySelector('#chsheet .ccal2'), top=sc?sc.scrollTop:null; setSheet(chSheetHTML()); var n2=document.querySelector('#chsheet .ccal2'); if(n2&&top!=null) n2.scrollTop=top; else if(n2) chScrollToday(); return; }
+  CHCAL={sel:null}; CHVIEW=null; openSheet(chSheetHTML(),{onClose:function(){ CHEDIT=null; CHVIEW=null; }}); chScrollToday(); if(navigator.vibrate) navigator.vibrate(10); }
+function chClick(e){
   var b=e.target.closest('button'); if(!b) return; var d=b.dataset;
   if(d.chseen){ if(S.ch&&S.ch[d.chseen]){ S.ch[d.chseen].seen=1; if(MODE!=='parent') save(); } renderChallenge(); return; }
-  if(d.chedit){CHEDIT=d.chedit; renderChallenge(); var fi=document.querySelector('#chall input'); if(fi) setTimeout(function(){fi.focus();},60); return;}
+  if(d.chedit){CHEDIT=d.chedit; if(!document.getElementById('chsheet')) openChSheet(); CHVIEW=d.chedit; setSheet(chSheetHTML()); return;}
+  if(d.chcal){ var nm=CHCAL.m+(+d.chcal), ny=CHCAL.y; if(nm<0){nm=11;ny--;} if(nm>11){nm=0;ny++;} CHCAL.m=nm; CHCAL.y=ny; setSheet(chSheetHTML()); return; }
+  if(d.chday){ CHCAL.sel=d.chday; var dy=document.querySelector('#chsheet .chs-day'); if(dy){ dy.className='chs-day pop'; dy.innerHTML=chDayHTML(d.chday); }
+    [].forEach.call(document.querySelectorAll('#chsheet .cd.sel'),function(x){x.classList.remove('sel');}); b.classList.add('sel'); if(navigator.vibrate) navigator.vibrate(6); return; }
+  if(d.chgo){ CHVIEW=d.chgo; var pn=document.querySelector('#sheet .panel'); setSheet(chSheetHTML()); if(pn) pn.scrollTop=0; return; }
+  if(d.chback){ CHVIEW=null; CHEDIT=null; setSheet(chSheetHTML()); chScrollToday(); return; }
   if(d.chstep){ var inp=document.getElementById('chv-'+d.chid); if(!inp) return; var cur=parseInt(inp.value,10)||0; inp.value=Math.max(0,Math.min(99999,cur+(+d.chstep))); if(navigator.vibrate) navigator.vibrate(5); return; }
   if(d.chsave){
     var c=chList().filter(function(x){return x.id===d.chsave;})[0]; if(!c) return; var v;
     if(c.type==='time'){var m=parseInt(document.getElementById('chm-'+c.id).value||'0',10),sc=parseInt(document.getElementById('chs-'+c.id).value||'0',10);
       if(isNaN(m)||isNaN(sc)||sc>59||m<0||sc<0||(m===0&&sc===0)){toast('Bitte eine Zeit eintragen, z. B. 2 : 30.',1);return;} v=m*60+sc;}
     else {v=parseInt(document.getElementById('chv-'+c.id).value,10); if(isNaN(v)||v<0||v>100000){toast('Bitte eine Zahl eintragen.',1);return;}}
-    S.ch=S.ch||{}; S.ch[c.id]={v:v,d:today()}; CHEDIT=null; save(); renderChallenge(); renderMyCh();
+    S.ch=S.ch||{}; S.ch[c.id]={v:v,d:today()}; CHEDIT=null; save();
+    if(document.getElementById('chsheet')){ CHVIEW=null; CHCAL={sel:today()}; setSheet(chSheetHTML()); chScrollToday(); }
+    renderChallenge(); renderMyCh();
     if(navigator.vibrate) navigator.vibrate([10,40,10]); toast('Eingetragen. Morgen siehst du, ob du es geschafft hast.');
   }
-});
+}
+document.getElementById('chall').addEventListener('click',chClick);
+document.addEventListener('click',function(e){ if(e.target.closest('#chsheet')) chClick(e); else if(e.target.closest('#chfab')) openChSheet(); });
 var MYCHALL=false;
 document.getElementById('mych').addEventListener('click',function(e){ if(e.target.closest('[data-mychall]')){ MYCHALL=!MYCHALL; renderMyCh(); } });
 function renderMyCh(){
@@ -1147,7 +1273,7 @@ document.getElementById('area').addEventListener('click',function(e){
 var LAY=[], IGN=0, GUARD=false, GUARDT=0;
 function wantLayers(){ var L=[];
   if(RUN&&(MODE==='player'||MODE==='parent')) L.push('run');
-  if(MODE==='trainer'){ if(TSEL) L.push('tsel'); if(CHED) L.push('ched'); if(ED) L.push('ed'); }
+  if(MODE==='trainer'){ if(TTAB!=='spieler') L.push('ttab'); if(TSEL) L.push('tsel'); if(CHED) L.push('ched'); if(ED) L.push('ed'); }
   if(SHEET) L.push('sheet'); return L; }
 function syncBack(){
   if(IGN||!window.history||!history.pushState) return;
@@ -1157,7 +1283,9 @@ function syncBack(){
   for(var i=k;i<W.length;i++){ LAY.push(W[i]); history.pushState({lay:LAY.length},'',location.href); }
 }
 function armGuard(){ if(GUARD||!MODE||!history.pushState||Date.now()<GUARDT) return; if(LAY.length) return; GUARD=true; history.pushState({lay:0,g:1},'',location.href); }
-document.addEventListener('pointerdown',function(){ armGuard(); },true);
+/* Android zählt einen Verlaufseintrag nur, wenn er nach einer echten Aktion entsteht (Loslassen, Klick, Taste).
+   Beim Fingeraufsetzen angelegte Einträge überspringt die Zurück-Taste, dann schließt sich die App. */
+['pointerup','click','keydown'].forEach(function(t){ document.addEventListener(t,function(){ armGuard(); },true); });
 var LASTHASH=location.hash;
 window.addEventListener('hashchange',function(){ LASTHASH=location.hash; });
 window.addEventListener('popstate',function(e){
@@ -1173,6 +1301,7 @@ window.addEventListener('popstate',function(e){
     else if(l==='ed'){ if(ED&&ED.dirty&&!confirm('Änderungen verwerfen?')) return; dropEdit(); NAVFX='back'; tr=true; }
     else if(l==='ched'){ CHED=null; NAVFX='back'; tr=true; }
     else if(l==='tsel'){ TSEL=null; NAVFX='back'; tr=true; }
+    else if(l==='ttab'){ if(TTAB!=='spieler'){ TTAB='spieler'; NAVFX='back'; tr=true; } }
     else if(l==='run'){ if(RUN) setTimeout(function(){ var b=document.querySelector('#runtop [data-abort]'); if(b) b.click(); },0); }
   });
   if(tr) renderTrainer(); if(ses) renderSessions();
@@ -1308,6 +1437,7 @@ function ampAnswer(k,v){
 }
 document.addEventListener('click',function(e){ if(e.target.closest('[data-openamp]')){ e.preventDefault(); openAmpel(false); } });
 setInterval(function(){
+  if(document.hidden) return;
   if((MODE==='player'||MODE==='parent')&&AT&&Date.now()-AT>=AMP_TTL){ A={};AT=0;AMP=null; renderAmpBtn(); renderTrainTop(); if(!RUN) renderSessions(); toast('Die Ampel ist abgelaufen. Bitte neu ausfüllen.'); }
 },30000);
 
@@ -1338,7 +1468,15 @@ var MASTER=null;
 function tone(t,f,vol,len){ var o=AC.createOscillator(),g=AC.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+len); o.connect(g); g.connect(MASTER); o.start(t); o.stop(t+len+.02); }
 function tick(hi){ if(!AC) return; tone(AC.currentTime+.01,hi?1320:880,.35,.12); }
 function chime(){ if(!AC) return; var t=AC.currentTime+.02; [523,659,784,1047].forEach(function(f,i){tone(t+i*.11,f,.3,.35);}); }
-document.addEventListener('visibilitychange',function(){ if(!RUN) return; if(document.hidden){ runPing(); saveRun(); } else { RUN.ts=Date.now(); renderRun(); } });
+/* Wer die App verlässt (anderes App, Home-Taste, Sperre, App schließen), beendet das Workout. Gespeichert wird nichts. */
+var RUNLEFT=false;
+function leaveRun(){ if(!RUN) return; clearInterval(CLK); CLK=null; pingLoop(false); wake(false); RUN=null; saveRun(); RUNLEFT=true;
+  document.body.classList.remove('running','burn','rest'); }
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){ leaveRun(); return; }
+  if(RUNLEFT){ RUNLEFT=false; NAVFX=null; renderSessions(); window.scrollTo(0,0); toast('Workout beendet, weil die App verlassen wurde.'); }
+});
+window.addEventListener('pagehide',leaveRun);
 function beep(){
   try{ if(AC){ [0,.25,.5].forEach(function(t){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(MASTER||AC.destination);g.gain.setValueAtTime(.25,AC.currentTime+t);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.15);}); } }catch(e){}
   if(navigator.vibrate) navigator.vibrate([200,100,200]);
@@ -1396,7 +1534,7 @@ function renderSessions(){
   if(NAVFX&&MODE!=='trainer'){var dir=NAVFX; NAVFX=null; fly(dir,renderSessions); return;}
   setTimeout(syncBack,0);
   document.body.classList.toggle('running',!!RUN);
-  renderRunTop();
+  renderRunTop(); renderChFab();
   if(RUN){renderRun();return;}
   clearInterval(CLK); CLK=null; wake(false); document.body.classList.remove('burn','rest'); document.getElementById('runbar').innerHTML='';
   var all=PSESS(), L=all.filter(function(s){return !s.extra;}), X=all.filter(function(s){return s.extra;}), h='';
@@ -1564,7 +1702,7 @@ function exDone(o){ RUN.clk=null; RUN.i++; saveRun(); renderRun(); runTop(); }
 function onRunClick(e){
   var a=e.target.closest('a[data-goto]'); if(a){pendingOpen=a.dataset.goto; return;}
   var b=e.target.closest('button'); if(!b||b.disabled) return; var d=b.dataset;
-  if(d.start){ var ss=ALLSESS[d.start]; if(!AMP&&ampHard()&&!(ss&&ss.extra)){PENDSTART=d.start; openAmpel(true);return;} ensureAudio(); var n0=Date.now(); RUN={sid:d.start,i:0,lv:{},sets:{},go:{},t0:n0,ts:n0,act:0,skp:0}; STAGE.key=''; saveRun(); NAVFX='fwd'; renderSessions(); runTop(); return; }
+  if(d.start){ var ss=ALLSESS[d.start]; if(!AMP&&ampHard()&&!(ss&&ss.extra)){PENDSTART=d.start; openAmpel(true);return;} ensureAudio(); var n0=Date.now(); RUN={sid:d.start,i:0,lv:{},sets:{},go:{},t0:n0,ts:n0,act:0,skp:0}; prefetchVids(ALLSESS[d.start]); STAGE.key=''; saveRun(); NAVFX='fwd'; renderSessions(); runTop(); return; }
   if(!RUN) return;
   runPing();
   var o=runInfo(), st=o.st, now=Date.now();
@@ -1765,7 +1903,7 @@ function show(){
   fly(dir,function(){
     document.documentElement.dataset.view=v;
     VIEWS.forEach(function(x){document.getElementById('v-'+x).classList.toggle('on',x===v);});
-    [].forEach.call(document.querySelectorAll('nav a'),function(a){a.classList.toggle('on',a.dataset.v===v); if(a.dataset.v===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
+    [].forEach.call(document.querySelectorAll('nav a'),function(a){a.classList.toggle('on',a.dataset.v===v); a.setAttribute('aria-current',a.dataset.v===v?'true':'false');});
     if(v==='uebungen'&&pendingOpen){var d=document.getElementById('x-'+pendingOpen); pendingOpen=null; if(d){d.open=true; setTimeout(function(){d.scrollIntoView();},0); return;}}
     window.scrollTo(0,0);
   });
@@ -1832,4 +1970,217 @@ document.getElementById('hlogout').addEventListener('click',function(){logout();
 })();
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
+})();
+
+/* ===== Liquid-Glass-Kit (früher liquid-glass.js, jetzt hier eingebaut): Fußleiste, iOS-Fix, flüssiges Scrollen ===== */
+/* =====================================================================
+   Liquid-Glass-Kit: Verhalten der Fußleiste + iOS-Fixes
+   Nur Fußleiste und Flüssigkeit, kein App-Inhalt. Gehört zu liquid-glass.css.
+
+   Einbinden: am Ende von <body>, NACH dem Skript der App.
+
+   Was das Skript macht:
+   1. Linse in der Fußleiste: Tippen und Wischen wie in iOS 26, Tropfen-Animation bei jedem Wechsel.
+   2. Klicks gehen nie verloren: entscheidend ist die Fingerposition beim Loslassen, nicht der Klick des Browsers.
+      (iOS verwirft Klicks, wenn die Seite gerade neu aufgebaut wird, z. B. weil im Hintergrund Daten kommen.)
+   3. iOS-Fix: Nach Bildschirmzeit-Sperre, Anruf, Tastatur oder App-Wechsel sitzt die Leiste wieder unten.
+   4. LG.touchMove(fn): Hilfe für flüssiges Scrollen (siehe ganz unten).
+
+   Was die App tun muss:
+   - Reiter umschalten, wenn ein Knopf der Leiste geklickt wird (button.click() reicht, das Skript ruft es auf).
+   - aria-current="true" am aktiven Knopf setzen.
+   - Beim Reiterwechsel möglichst NICHT die ganze Leiste neu zeichnen, nur aria-current umsetzen.
+     (Wird sie doch neu gezeichnet, legt das Skript die Linse neu an; dann fehlt nur die Animation.)
+   - Keine eigene Logik, die schon beim Berühren (pointerdown/touchstart) umschaltet – die verträgt sich nicht hiermit.
+   ===================================================================== */
+(function(){
+  "use strict";
+  var CFG = {
+    bar: ".lg-tabbar",          // die Fußleiste
+    inner: ".lg-in",            // Container der Knöpfe
+    tapSlop: 8,                 // ab so vielen Pixeln seitlich gilt es als Wischen
+    magnify: 0.16,              // Reiter unter der Linse werden bis zu 16 % größer
+    fade: true                  // weichen Bildschirmrand unten anlegen
+  };
+
+  function buzz(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function still(){ try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
+  // Athletik U15: zwei Leisten (Spieler, Trainer), es zählt die sichtbare. Reiter sind Links (A) oder Knöpfe.
+  function bar(){ var L = document.querySelectorAll(CFG.bar); for (var k = 0; k < L.length; k++){ if (L[k].getClientRects().length) return L[k]; } return null; }
+  function btns(nav){ var i = nav.querySelector(CFG.inner); return i ? [].slice.call(i.children).filter(function(c){ return c.tagName === "BUTTON" || c.tagName === "A"; }) : []; }
+  function curIdx(nav){ return btns(nav).findIndex(function(b){ return b.getAttribute("aria-current") === "true"; }); }
+  function geo(nav){ var r = nav.querySelector(CFG.inner).getBoundingClientRect(), n = btns(nav).length || 1, w = (r.width - 8) / n; return {n:n, w:w, left:r.left + 4}; }
+  function idxAt(g, x){ return Math.max(0, Math.min(g.n - 1, Math.floor((x - g.left) / g.w))); }
+  function lens(nav){ return nav.querySelector(".lg-lens"); }
+  function now(el){ // aktuelle Lage der Linse, auch mitten in einer Animation
+    var m = getComputedStyle(el).transform, v = m && m.match(/matrix\(([^)]+)\)/);
+    if (!v) return {x:0, sx:1, sy:1}; var a = v[1].split(",").map(parseFloat); return {x:a[4], sx:a[0], sy:a[3]};
+  }
+
+  /* ---------- Linse anlegen und mit dem aktiven Reiter in Einklang halten ---------- */
+  var shown = new WeakMap(), anim = null, animEnd = 0, st = null, raf = 0, eat = 0;
+  function ensure(){
+    var nav = bar(); if (!nav) return;
+    var inn = nav.querySelector(CFG.inner); if (!inn) return;
+    var n = btns(nav).length; if (nav.style.getPropertyValue("--lg-n") !== String(n)) nav.style.setProperty("--lg-n", n);
+    var ln = lens(nav);
+    if (!ln){ ln = document.createElement("span"); ln.className = "lg-lens"; ln.setAttribute("aria-hidden", "true"); inn.insertBefore(ln, inn.firstChild); }
+    var i = curIdx(nav); ln.classList.toggle("off", i < 0);
+    if (i < 0 || st) return;
+    var was = shown.get(nav);
+    if (was === undefined){ ln.style.transform = "translateX(" + (i * 100) + "%) scale(1)"; shown.set(nav, i); }
+    else if (was !== i){ shown.set(nav, i); travel(nav, i); } // Reiter von der App aus gewechselt: auch dann mit Tropfen
+  }
+  var ensRaf = 0;
+  function ensureSoon(){ if (!ensRaf) ensRaf = requestAnimationFrame(function(){ ensRaf = 0; ensure(); }); }
+  new MutationObserver(ensureSoon).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["aria-current"]});
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensure); else ensure();
+
+  /* ---------- Tropfen-Animation: Linse hebt sich, zieht sich in die Länge, landet ---------- */
+  function travel(nav, i){
+    var ind = lens(nav); if (!ind) return;
+    var g = geo(nav), c = now(ind), tx = i * g.w, d = tx - c.x, dist = Math.abs(d) / g.w;
+    if (anim){ anim.cancel(); anim = null; }
+    clearTimeout(animEnd);
+    shown.set(nav, i);
+    nav.classList.add("lg-travel"); nav.classList.remove("lg-drag");
+    ind.style.transform = "translateX(" + (i * 100) + "%) scale(1)";
+    function done(){ nav.classList.remove("lg-travel", "lg-lift"); }
+    if (still() || !ind.animate || (dist < .04 && c.sx < 1.02)){ nav.classList.remove("lg-lift"); requestAnimationFrame(done); return; }
+    nav.classList.add("lg-lift");
+    var k = Math.min(1, dist), dur = Math.round(Math.min(560, 380 + dist * 90)), mid = c.x + d * .5;
+    function T(x, sx, sy){ return "translateX(" + x.toFixed(1) + "px) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")"; }
+    var a = ind.animate([
+      {transform:T(c.x, c.sx, c.sy), offset:0},
+      {transform:T(c.x + d * .06, Math.max(c.sx, 1.18), Math.max(c.sy, 1.34)), offset:.12, easing:"ease-in"},
+      {transform:T(mid, 1.18 + .55 * k, 1.34 - .3 * k), offset:.5, easing:"ease-out"},
+      {transform:T(tx + d * .035, 1.1, 1.28), offset:.8, easing:"ease-in-out"},
+      {transform:T(tx, 1, 1), offset:1}
+    ], {duration:dur, easing:"linear"});
+    anim = a;
+    animEnd = setTimeout(function(){ if (anim === a) nav.classList.remove("lg-lift"); }, dur * .78);
+    a.onfinish = function(){ if (anim === a){ anim = null; done(); } };
+  }
+
+  /* ---------- Wischen: Linse folgt dem Finger weich, wird bei Tempo zum Tropfen ---------- */
+  function draw(){
+    raf = 0; if (!st || !st.moved) return;
+    var nav = bar(), ind = nav && lens(nav); if (!nav || !ind) return;
+    var g = geo(nav), max = (g.n - 1) * g.w, t = st.x - g.left - g.w / 2;
+    if (t < 0) t = t * .22; else if (t > max) t = max + (t - max) * .22; // Gummiband an den Enden, nur für die Linse
+    var prev = st.lx; st.lx += (t - st.lx) * .38;
+    var tn = performance.now(), dt = Math.max(1, tn - st.tp); st.tp = tn;
+    st.v = st.v * .75 + ((st.lx - prev) / dt) * .25;
+    var sp = still() ? 0 : Math.min(1, Math.abs(st.v) / 1.1);
+    ind.style.transform = "translateX(" + st.lx.toFixed(1) + "px) scale(" + (1.18 + .55 * sp).toFixed(3) + "," + (1.34 - .3 * sp).toFixed(3) + ")";
+    if (!still()){
+      var cx = g.left + st.lx + g.w / 2;
+      btns(nav).forEach(function(b, j){ var dd = Math.abs(cx - (g.left + g.w * (j + .5))) / g.w, kk = 1 + CFG.magnify * Math.max(0, 1 - dd); b.style.transform = kk > 1.001 ? "scale(" + kk.toFixed(3) + ")" : ""; });
+    }
+    var i = idxAt(g, g.left + st.lx + g.w / 2);
+    if (i !== st.last){ if (st.last > -1) buzz(6); st.last = i; }
+    if (Math.abs(t - st.lx) > .3 || Math.abs(st.v) > .01) sched();
+  }
+  function sched(){ if (!raf) raf = requestAnimationFrame(draw); }
+  function unmag(nav){ btns(nav).forEach(function(b){ b.style.transform = ""; }); }
+
+  document.addEventListener("pointerdown", function(e){
+    var nav = e.target.closest && e.target.closest(CFG.bar); if (!nav || e.button > 0) return;
+    st = {x0:e.clientX, x:e.clientX, id:e.pointerId, t0:Date.now(), moved:false, last:-1, lx:0, v:0, tp:performance.now()};
+    if (idxAt(geo(nav), e.clientX) !== curIdx(nav)) buzz(8);
+  }, true);
+  document.addEventListener("pointermove", function(e){
+    if (!st || e.pointerId !== st.id) return; st.x = e.clientX;
+    if (!st.moved){
+      if (Math.abs(e.clientX - st.x0) < CFG.tapSlop) return;
+      var nav = bar(), ind = nav && lens(nav); if (!ind || ind.classList.contains("off")) return;
+      st.moved = true; var c = now(ind); if (anim){ anim.cancel(); anim = null; } st.lx = c.x;
+      clearTimeout(animEnd); nav.classList.remove("lg-travel"); nav.classList.add("lg-drag", "lg-lift");
+    }
+    sched();
+  }, true);
+  function end(e, cancel){
+    if (!st || (e && e.pointerId !== st.id)) return; var s0 = st; st = null; if (raf){ cancelAnimationFrame(raf); raf = 0; }
+    var nav = bar(); if (!nav) return;
+    var cur = curIdx(nav), g = geo(nav);
+    unmag(nav);
+    if (cancel && (s0.moved || Date.now() - s0.t0 > 600)){ if (cur > -1) travel(nav, cur); else nav.classList.remove("lg-drag", "lg-lift"); return; }
+    var x = s0.moved ? g.left + s0.lx + g.w / 2 : (e && e.clientX ? e.clientX : s0.x);
+    var i = idxAt(g, x), b = btns(nav)[i];
+    eat = Date.now(); // den Klick, den der Browser gleich noch schickt, ignorieren: wir schalten selbst um
+    if ((i !== cur || s0.moved) && cur > -1) travel(nav, i); else nav.classList.remove("lg-drag", "lg-lift");
+    // erst die Animation starten lassen, dann (zwei Bilder später) den Inhalt wechseln: kein Ruckeln
+    if (b && i !== cur) requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.click(); }); });
+  }
+  document.addEventListener("pointerup", function(e){ end(e, false); }, true);
+  document.addEventListener("pointercancel", function(e){ end(e, true); }, true);
+  document.addEventListener("click", function(e){
+    if (eat && Date.now() - eat < 700 && e.isTrusted && e.target.closest && e.target.closest(CFG.bar)){ e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  // Tastatur und Bildschirmleser lösen keinen Zeiger aus: deren Klicks laufen normal weiter.
+
+  /* ---------- weicher Bildschirmrand unten ---------- */
+  if (CFG.fade){ var f = document.createElement("div"); f.className = "lg-fade"; f.setAttribute("aria-hidden", "true"); document.body.appendChild(f); }
+
+  /* ---------- iOS-Fix: Fußleiste nach Unterbrechungen wieder richtig setzen ----------
+     iOS behält nach Bildschirmzeit-Sperre, Anruf, Tastatur oder App-Wechsel manchmal eine falsche Fensterhöhe.
+     Dann steht die Leiste mitten im Bild. Hier wird das Layout danach neu erzwungen, ohne das Scrollen zu stören. */
+  (function(){
+    var timers = [], armed = false, touching = false, lastScroll = 0, autoHeals = [];
+    window.addEventListener("scroll", function(){ lastScroll = Date.now(); }, {passive:true});
+    document.addEventListener("touchstart", function(){ touching = true; if (armed){ armed = false; setTimeout(heal, 0); setTimeout(heal, 350); } }, {passive:true, capture:true});
+    document.addEventListener("touchend", function(){ touching = false; setTimeout(check, 400); }, {passive:true, capture:true});
+    document.addEventListener("touchcancel", function(){ touching = false; }, {passive:true, capture:true});
+    function viewH(){ var vv = window.visualViewport; return vv ? vv.height + vv.offsetTop : window.innerHeight; }
+    function heal(){
+      var nav = bar(), de = document.documentElement;
+      de.style.minHeight = (window.innerHeight + 1) + "px"; void de.offsetHeight; de.style.minHeight = "";
+      if (nav){ nav.style.transform = "translateZ(0)"; void nav.offsetHeight; nav.style.transform = ""; }
+      // kleiner Scroll-Schubs zwingt iOS, feste Elemente neu zu setzen; nie während der Finger scrollt
+      if (!touching && Date.now() - lastScroll > 200){ var y = window.scrollY; window.scrollTo(0, y + 1); window.scrollTo(0, y); }
+    }
+    function typing(){ var a = document.activeElement; return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)); }
+    function standalone(){ try { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } }
+    function check(){
+      var nav = bar(); if (!nav || touching || typing()) return;
+      var vv = window.visualViewport; if (vv && vv.scale && Math.abs(vv.scale - 1) > .01) return;
+      var r = nav.getBoundingClientRect(); if (!r.height) return;
+      var gap = parseFloat(getComputedStyle(nav).bottom) || 0; // die Leiste schwebt etwas über dem Rand
+      var off = Math.abs(r.bottom + gap - viewH()) > 2;
+      // als App vom Home-Bildschirm muss die Leiste unten am Bildschirm sitzen, auch wenn iOS sich bei der Höhe vertut
+      if (!off && standalone() && /iphone/i.test(navigator.userAgent) && window.screen){
+        var sh = window.innerWidth > window.innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+        off = r.bottom + gap < sh - 40;
+      }
+      if (!off) return;
+      var t = Date.now(); autoHeals = autoHeals.filter(function(x){ return t - x < 60000; }); if (autoHeals.length >= 4) return; // nie in eine Schleife geraten
+      autoHeals.push(t); soon();
+    }
+    function soon(){ timers.forEach(clearTimeout); timers = [0, 150, 450, 1100].map(function(ms){ return setTimeout(heal, ms); }); armed = true; }
+    ["pageshow", "focus", "orientationchange"].forEach(function(t){ window.addEventListener(t, soon); });
+    window.addEventListener("resize", function(){ setTimeout(check, 60); setTimeout(check, 500); });
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) soon(); });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", function(){ setTimeout(check, 60); });
+    // Sicherheitsnetz, sparsam: alle 3 Sekunden, nie während oder kurz nach dem Scrollen
+    setInterval(function(){ if (!document.hidden && Date.now() - lastScroll > 800) check(); }, 3000);
+  })();
+
+  /* ---------- Flüssiges Scrollen: LG.touchMove(fn) ----------
+     Ein touchmove-Listener mit {passive:false} auf document zwingt iOS, vor JEDEM Scroll-Schritt das Skript zu fragen.
+     Läuft im Skript gerade etwas, ruckelt das Scrollen. Braucht die App so einen Listener (Ziehen zum Aktualisieren,
+     Fenster runterziehen, Scroll-Sperre bei offenem Fenster), dann statt
+        document.addEventListener("touchmove", fn, {passive:false})
+     besser
+        LG.touchMove(fn)
+     verwenden. Der Listener ist dann nur aktiv, wenn die Seite ganz oben steht oder <html> die Klasse "locked" hat
+     (die Klasse beim Öffnen eines Fensters setzen). Bedingung bei Bedarf in need() anpassen. */
+  var TM = {fns:[], on:false};
+  function need(){ return document.documentElement.classList.contains("locked") || window.scrollY <= 4; }
+  function tmSync(){ var n = need(); if (n === TM.on) return; TM.on = n; TM.fns.forEach(function(f){ if (n) document.addEventListener("touchmove", f, {passive:false}); else document.removeEventListener("touchmove", f, {passive:false}); }); }
+  var tr = 0; window.addEventListener("scroll", function(){ if (!tr) tr = requestAnimationFrame(function(){ tr = 0; tmSync(); }); }, {passive:true});
+  new MutationObserver(tmSync).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
+  tmSync();
+  window.LG = window.LG || {};
+  window.LG.touchMove = function(fn){ TM.fns.push(fn); if (TM.on) document.addEventListener("touchmove", fn, {passive:false}); };
+  window.LG.select = function(i){ var nav = bar(), b = nav && btns(nav)[i]; if (b) b.click(); };
 })();
