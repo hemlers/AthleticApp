@@ -811,12 +811,12 @@ function tTeam(){
      '<p class="hint">'+({on:'<b>An:</b> Die Spieler füllen die Ampel aus, bevor sie eine Einheit starten. Einheiten, die heute zu viel wären, sind gesperrt.',hint:'<b>Nur Hinweis:</b> Die Ampel ist da und empfiehlt die passende Einheit, sperrt aber nichts. Die Spieler können jede Einheit starten.',off:'<b>Aus:</b> Die Ampel ist für alle ausgeblendet, zum Beispiel in der Sommerpause. Die Spieler sehen alle Einheiten ohne Empfehlung.'})[am]+'</p></div>';
   h+='<div class="card ed"><label class="f" for="news" style="margin-top:0">Hinweis für alle</label><textarea id="news" maxlength="600" placeholder="z. B. Diese Woche Doppelspieltag – Beine nur am Mittwoch.">'+esc(unesc(n.text||''))+'</textarea><p class="hint">Steht bei allen Spielern und Eltern im Training.</p>'+
      '<div class="row2"><button class="btn primary" data-news="1">Veröffentlichen</button>'+(n.text?'<button class="btn" data-newsclr="1">Entfernen</button>':'')+'</div></div>';
-  h+='<details class="card set ed"'+(IMP?' open':'')+'><summary>Workout aus Claude importieren</summary><div style="padding-top:8px"><p class="note" style="margin-top:0">Code-Block aus dem Claude-Chat einfügen, prüfen, importieren.</p>'+
+  h+='<details class="card set ed"'+(IMP?' open':'')+'><summary>Aus Claude importieren</summary><div style="padding-top:8px"><p class="note" style="margin-top:0">Code-Block aus dem Claude-Chat einfügen, prüfen, importieren. Geht für Workouts, Übungen, Challenges, den Hinweis für alle, die Ampel und Level oder Nachrichten für einzelne Spieler.</p>'+
      '<textarea id="imp-text" style="min-height:110px" placeholder="{ &quot;format&quot;: &quot;athletik-u15-workout&quot;, … }">'+(IMP&&IMP.txt?esc(IMP.txt):'')+'</textarea><div class="row2"><button class="btn primary" data-impcheck="1">Prüfen</button></div><div id="imp-res">'+impResHTML()+'</div></div></details>';
-  h+='<details class="card set"><summary>Claude-Skill für alle Trainer</summary><div style="padding-top:8px"><p class="note" style="margin-top:0">Mit dem Skill „athletik-workout“ baut Claude neue Workouts und überarbeitet vorhandene, mit PDF-Übersicht und Code zum Import.</p>'+
+  h+='<details class="card set"><summary>Claude-Skill für alle Trainer</summary><div style="padding-top:8px"><p class="note" style="margin-top:0">Mit dem Skill „athletik-workout“ baut Claude Workouts und Übungen, plant Challenges, schreibt den Hinweis für alle und setzt Level oder Nachrichten für einzelne Spieler. Am Ende steht immer ein Code zum Import.</p>'+
      '<div class="row2"><a class="btn primary" href="athletik-workout.zip" download style="text-decoration:none;display:inline-flex;align-items:center">Skill herunterladen</a><a class="btn" href="skill/SKILL.md" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Inhalt ansehen</a></div>'+
-     '<ol class="note" style="margin-top:12px"><li>ZIP herunterladen, nicht entpacken.</li><li>In Claude unter Einstellungen → Funktionen „Code-Ausführung und Dateierstellung“ einschalten.</li><li>Anpassen → Fähigkeiten → <b>+</b> → „Fähigkeit hochladen“ → ZIP wählen.</li><li>Im Chat: „Nutze den Skill athletik-workout: …“. Vorhandene Einheit ändern: unter Einheiten auf „✦ Claude“ tippen.</li></ol></div></details>';
-  h+='<details class="card set"><summary>Sichern und exportieren</summary><div style="padding-top:8px"><p class="note" style="margin-top:0">Alle Einheiten, eigenen Übungen und die Übungsliste als Datei oder Text, auch als Vorlage für Claude.</p><div class="row2"><button class="btn" data-expdl="1">Als Datei sichern</button><button class="btn" data-expcp="1">Kopieren</button></div></div></details>';
+     '<ol class="note" style="margin-top:12px"><li>ZIP herunterladen, nicht entpacken.</li><li>In Claude unter Einstellungen → Funktionen „Code-Ausführung und Dateierstellung“ einschalten.</li><li>Anpassen → Fähigkeiten → <b>+</b> → „Fähigkeit hochladen“ → ZIP wählen.</li><li>Im Chat: „Nutze den Skill athletik-workout: …“. Vorhandene Einheit ändern: unter Einheiten auf „✦ Claude“ tippen. Für alles andere vorher hier unten „Kopieren“ und den Stand in den Chat einfügen.</li></ol></div></details>';
+  h+='<details class="card set"><summary>Sichern und exportieren</summary><div style="padding-top:8px"><p class="note" style="margin-top:0">Der ganze Stand als Datei oder Text: Einheiten, eigene Übungen, Challenges, Hinweis, Ampel und pro Spieler Vorname, Fokus, Material, Level und Nachricht. Logbuch, Schmerz-Meldungen und Ergebnisse sind nicht dabei. In Claude einfügen, wenn du dort etwas ändern willst.</p><div class="row2"><button class="btn" data-expdl="1">Als Datei sichern</button><button class="btn" data-expcp="1">Kopieren</button></div></div></details>';
   h+='<details class="card set"><summary>Konto</summary><div style="padding-top:8px"><div class="row2" style="margin-top:0"><button class="btn" data-preview="1">Als Spieler ansehen</button><button class="btn red" data-tlogout="1">Abmelden</button></div>'+
      '<label class="f" for="t-new">Neues Trainer-Passwort (mindestens 8 Zeichen)</label><div class="row2" style="margin-top:0"><input type="password" id="t-new" autocomplete="new-password"><button class="btn" data-tpw="1">Ändern</button></div><div id="tpw-msg"></div></div></details>';
   return h;
@@ -862,8 +862,68 @@ function parseImport(txt,asCopy){
       active:old&&!asCopy?(e.sichtbar===undefined?old.active!==false:e.sichtbar!==false):e.sichtbar!==false,steps:steps});
   });
   ses=ses.map(function(s){ return cleanSessWith(s,exs); });
-  if(!ses.length&&!Object.keys(exs).length) throw new Error('Im Code ist weder eine Einheit noch eine Übung.');
-  return {ses:ses,exs:exs,warn:warn,upd:upd,rep:rep,canRep:canRep,copy:!!asCopy};
+  var x=parseExtras(j,warn);
+  if(!ses.length&&!Object.keys(exs).length&&!x.any) throw new Error('Im Code steht nichts, was die App übernehmen kann (Einheiten, Übungen, Challenges, Hinweis, Ampel oder Spieler).');
+  return Object.assign({ses:ses,exs:exs,warn:warn,upd:upd,rep:rep,canRep:canRep,copy:!!asCopy},x);
+}
+/* Alles außer Einheiten und Übungen: Challenges, Hinweis für alle, Ampel, Einstellungen pro Spieler */
+var AMPIMP={an:'on',on:'on',hinweis:'hint',hint:'hint','nur hinweis':'hint',aus:'off',off:'off'};
+var AMPEXP={on:'an',hint:'hinweis',off:'aus'};
+function chGoalIn(v,type){
+  if(v==null||v==='') return null;
+  if(type==='time'){ if(typeof v==='number') return Math.max(0,Math.round(v)); var m=String(v).trim().match(/^(\d+)(?::(\d{1,2}))?$/); if(!m) return undefined; return m[2]!=null?(+m[1])*60+Math.min(59,+m[2]):+m[1]; }
+  var n=parseInt(v,10); return isNaN(n)?undefined:Math.max(0,n);
+}
+function parseExtras(j,warn){
+  var t=today(), any=false, chs=[], chDel=[], news, amp, pl=[];
+  /* Challenges */
+  var CH=Array.isArray(j.challenges)?j.challenges:[];
+  var cur=chList().slice(), taken={};
+  CH.forEach(function(c){ if(c&&c.loeschen&&c.id&&cur.some(function(x){return x.id===c.id;})) chDel.push(c.id); });
+  cur.forEach(function(x){ if(chDel.indexOf(x.id)<0) taken[x.from]=x.id; });
+  CH.forEach(function(c){
+    if(!c||typeof c!=='object') return;
+    var old=c.id?cur.filter(function(x){return x.id===c.id;})[0]:null;
+    if(c.loeschen){ if(!old) warn.push('Die Challenge „'+(c.titel||c.id||'?')+'“ zum Löschen gibt es nicht.'); return; }
+    var tag=String(c.tag||(old&&old.from)||'');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(tag)){ warn.push('Die Challenge „'+(c.titel||'ohne Namen')+'“ hat keinen gültigen Tag (JJJJ-MM-TT) und wurde übersprungen.'); return; }
+    var type=c.art?(String(c.art).toLowerCase()==='zeit'?'time':'count'):(old?old.type:'count');
+    var ce=old?clone(old):{id:newId('c')};
+    if(c.titel!=null) ce.title=escT(c.titel);
+    if(c.aufgabe!=null) ce.text=escT(c.aufgabe);
+    ce.type=type; ce.unit=type==='time'?'':(c.einheit!=null?escT(c.einheit):(ce.unit||''));
+    if(c.ziel!==undefined){ var g=chGoalIn(c.ziel,type); if(g===undefined) warn.push('Das Ziel bei „'+(c.titel||ce.title||'?')+'“ ist ungültig und wurde nicht übernommen.'); else if(g===null) delete ce.goal; else ce.goal=g; }
+    if(!ce.text){ warn.push('Die Challenge „'+(c.titel||'ohne Namen')+'“ hat keine Aufgabe und wurde übersprungen.'); return; }
+    var hasRes=old&&TL.some(function(p){var d=norm(p.data); return d.ch&&d.ch[old.id];});
+    if(old&&old.from!==tag&&hasRes){ warn.push('„'+(ce.title||'Challenge')+'“ hat schon Ergebnisse. Der Tag bleibt deshalb '+fmtD(old.from)+'.'); tag=old.from; }
+    if(!old&&tag<t){ warn.push('„'+(ce.title||'Challenge')+'“ liegt in der Vergangenheit ('+fmtD(tag)+') und wurde übersprungen.'); return; }
+    if(taken[tag]&&taken[tag]!==ce.id){ var other=cur.filter(function(x){return x.id===taken[tag];})[0]||chs.filter(function(x){return x.id===taken[tag];})[0];
+      warn.push('Am '+fmtD(tag)+' gibt es schon „'+((other&&other.title)||'eine Challenge')+'“. „'+(ce.title||'Challenge')+'“ wurde übersprungen, pro Tag geht nur eine.'); return; }
+    if(old&&taken[old.from]===old.id) delete taken[old.from];
+    ce.from=tag; ce.to=tag; taken[tag]=ce.id; ce._neu=!old; chs.push(ce);
+  });
+  if(chs.length||chDel.length) any=true;
+  /* Hinweis für alle */
+  if(j.hinweis!==undefined){ news=j.hinweis===null?'':String(typeof j.hinweis==='object'?(j.hinweis.text||''):j.hinweis).trim().slice(0,600); any=true; }
+  /* Ampel */
+  if(j.ampel!==undefined){ amp=AMPIMP[String(j.ampel).toLowerCase()]; if(!amp){ warn.push('„ampel“ muss „an“, „hinweis“ oder „aus“ sein. Die Ampel bleibt, wie sie ist.'); amp=undefined; } else any=true; }
+  /* Spieler: Level und Nachricht */
+  (Array.isArray(j.spieler)?j.spieler:[]).forEach(function(sp){
+    if(!sp||!sp.name) return;
+    var nm=String(sp.name).trim().toLowerCase(), m=TL.filter(function(p){return String(p.name).trim().toLowerCase()===nm;});
+    if(!m.length){ warn.push('Einen Spieler „'+sp.name+'“ gibt es in der App nicht. Übersprungen.'); return; }
+    if(m.length>1){ warn.push('„'+sp.name+'“ gibt es mehrmals. Bitte in der App direkt ändern.'); return; }
+    var p=m[0], d=norm(p.data), r={p:p,levels:{},note:undefined,ch:[]};
+    Object.keys(sp.level||{}).forEach(function(id){
+      if(!EX[id]){ warn.push(p.name+': Die Übung „'+id+'“ gibt es nicht.'); return; }
+      var L=stuFor(id,d.eq), n=parseInt(sp.level[id],10); if(isNaN(n)) return;
+      var nn=Math.min(Math.max(n,1),L.length); if(nn!==n) warn.push(p.name+': '+exName(id)+' hat nur '+L.length+' Level'+(L.length<EX[id].stufen.length?' ohne passendes Material':'')+'. Gesetzt wird Level '+nn+'.');
+      if(nn!==(d.levels[id]||1)) r.levels[id]=nn;
+    });
+    if(sp.nachricht!==undefined) r.note=sp.nachricht===null?'':String(sp.nachricht).trim().slice(0,500);
+    if(Object.keys(r.levels).length||r.note!==undefined){ pl.push(r); any=true; }
+  });
+  return {chs:chs,chDel:chDel,news:news,amp:amp,pl:pl,any:any};
 }
 function cleanSessWith(s,exs){ var tmp={}; Object.keys(exs).forEach(function(k){if(!EX[k]){EX[k]=exs[k];tmp[k]=1;}}); var r=cleanSess(s); Object.keys(tmp).forEach(function(k){delete EX[k];}); return r; }
 function impResHTML(){
@@ -872,9 +932,15 @@ function impResHTML(){
   var h='<div class="imp-ok"><p class="q">Bereit zum Import</p><ul>';
   IMP.ses.forEach(function(s){var r=IMP.rep.indexOf(s.id)>=0; h+='<li>'+(r?'<b style="color:var(--amber)">Ersetzt</b> Einheit':'Neue Einheit')+': <b>'+s.name+'</b> ('+(s.extra?'Extra-Workout':NEEDS[s.need])+(s.tb?', Tabata '+s.tb.rounds+' × '+s.tb.work+'/'+s.tb.rest+' s':'')+', '+s.steps.length+' Schritte, ca. '+stepsMin(s)+' min)</li>';});
   Object.keys(IMP.exs).forEach(function(k){var u=IMP.upd.indexOf(k)>=0; h+='<li>'+(u?'<b style="color:var(--amber)">Aktualisiert</b> Übung':'Neue Übung')+': <b>'+IMP.exs[k].name+'</b> ('+IMP.exs[k].stufen.length+' Level'+(u&&(IMP.exs[k].img||[]).length?', Fotos bleiben':'')+')</li>';});
+  (IMP.chs||[]).forEach(function(c){ h+='<li>'+(c._neu?'Neue Challenge':'<b style="color:var(--amber)">Geändert</b> Challenge')+': <b>'+(c.title||'ohne Namen')+'</b> ('+wdD(c.from)+(typeof c.goal==='number'?', Ziel '+chGoalTxt(c):'')+')</li>'; });
+  (IMP.chDel||[]).forEach(function(id){ var c=chList().filter(function(x){return x.id===id;})[0]; h+='<li><b style="color:var(--bad-t)">Gelöscht</b> Challenge: <b>'+((c&&c.title)||'ohne Namen')+'</b>'+(c?' ('+wdD(c.from)+')':'')+'</li>'; });
+  if(IMP.news!==undefined) h+='<li>'+(IMP.news?'Hinweis für alle: „'+esc(IMP.news.slice(0,80))+(IMP.news.length>80?' …':'')+'“':'<b style="color:var(--bad-t)">Entfernt</b>: Hinweis für alle')+'</li>';
+  if(IMP.amp) h+='<li>Ampel: <b>'+({on:'An',hint:'Nur Hinweis',off:'Aus'})[IMP.amp]+'</b></li>';
+  (IMP.pl||[]).forEach(function(r){ var lv=Object.keys(r.levels).map(function(id){return exName(id)+' → Level '+r.levels[id];});
+    h+='<li>Spieler <b>'+esc(r.p.name)+'</b>: '+lv.concat(r.note!==undefined?[r.note?'Nachricht „'+esc(r.note.slice(0,50))+(r.note.length>50?' …':'')+'“':'Nachricht entfernt']:[]).join(', ')+'</li>'; });
   h+='</ul>'+IMP.warn.map(function(w){return '<p class="imp-warn">⚠ '+esc(w)+'</p>';}).join('');
   if(IMP.canRep) h+='<label class="chk" style="font-weight:500"><input type="checkbox" data-impcopy="1"'+(IMP.copy?' checked':'')+'> Als Kopie anlegen (das Original in der App bleibt unverändert)</label>';
-  h+='<p class="note">'+(IMP.rep.length?'Ersetzte Einheiten behalten ihren Platz im Plan. ':'')+(IMP.ses.length>IMP.rep.length?'Neue Einheiten kommen ans Ende und sind sofort sichtbar. ':'')+'Logbuch-Einträge der Spieler bleiben erhalten.</p><button class="btn primary" data-impgo="1">Importieren</button></div>';
+  h+=(IMP.ses.length?'<p class="note">'+(IMP.rep.length?'Ersetzte Einheiten behalten ihren Platz im Plan. ':'')+(IMP.ses.length>IMP.rep.length?'Neue Einheiten kommen ans Ende und sind sofort sichtbar. ':'')+'Logbuch-Einträge der Spieler bleiben erhalten.</p>':'')+(IMP.pl&&IMP.pl.length?'<p class="note">Neue Level gelten beim Spieler, sobald er die App das nächste Mal öffnet.</p>':'')+'<button class="btn primary" data-impgo="1">Importieren</button></div>';
   return h;
 }
 function z2(z){var o={variante:unesc(z[0]),dosierung:unesc(z[1]),achten:unesc(z[2]),steigern:unesc(z[3])}; if(z[4]) o.equipment=EQEXP[z[4]]; return o;}
@@ -886,10 +952,20 @@ function expEx(id){var e=EX[id];
     equipment:e.req?EQEXP[e.req]:'kein',explosiv:e.kind==='explo',video:e.video||'',stufen:e.stufen.map(z2)};}
 function ownEx(id){return EX[id]&&(!EX0[id]||!!(CONTENT.exercises||{})[id]);}
 function katalog(){return Object.keys(EX).map(function(id){return {id:id,name:exName(id),art:unesc(EX[id].typ||''),stufen:EX[id].stufen.map(function(z){return unesc(z[0]);})};});}
+function expCh(c){ var o={id:c.id,tag:c.from,titel:unesc(c.title||''),aufgabe:unesc(c.text||''),art:c.type==='time'?'zeit':'anzahl'}; if(c.type!=='time') o.einheit=unesc(c.unit||''); if(typeof c.goal==='number') o.ziel=c.type==='time'?fmtT(c.goal):c.goal; return o; }
+function expPlayers(){ var ids=usedEx();
+  return TL.map(function(p){ var d=norm(p.data), lv={}, c=p.coach||{}; ids.forEach(function(id){ lv[id]=Math.min(Math.max(d.levels[id]||1,1),stuFor(id,d.eq).length); });
+    var o={name:p.name,fokus:d.focus==='explo'?'explosivitaet':'kraft-stabilitaet',material:['kh','band'].filter(function(k){return d.eq[k];}).map(function(k){return EQEXP[k];}),level:lv};
+    if(c.note) o.nachricht=unesc(c.note); return o; }); }
 function exportObj(){
   return {format:'athletik-u15-workout',version:1,exportiert:today(),
+    hinweisZumExport:'Kompletter Stand der App. Zum Ändern mit dem Skill athletik-workout. ids nicht ändern.',
     einheiten:sessAll().map(expSess),
     uebungen:Object.keys(EX).filter(function(id){return !EX0[id];}).map(expEx),
+    challenges:chList().slice().sort(function(a,b){return a.from<b.from?-1:1;}).map(expCh),
+    hinweis:CONTENT.news&&CONTENT.news.text?unesc(CONTENT.news.text):'',
+    ampel:AMPEXP[ampMode()],
+    spieler:expPlayers(),
     katalog:katalog()};
 }
 function exportSess(id){
@@ -1002,7 +1078,20 @@ VT.addEventListener('click',function(e){
   if(d.ampmode){ var mv=d.ampmode; if(mv===ampMode()) return; b.disabled=true; saveContent(function(c){ if(mv==='on') delete c.ampMode; else c.ampMode=mv; },({on:'Ampel ist an',hint:'Ampel gibt nur noch Hinweise',off:'Ampel ist aus'})[mv]); return; }
   if(d.news||d.newsclr){var nt=d.newsclr?'':document.getElementById('news').value.trim(); b.disabled=true; saveContent(function(c){if(nt) c.news={text:esc(nt),d:today()}; else delete c.news;},nt?'Hinweis gespeichert':'Hinweis entfernt');return;}
   if(d.impcheck){var itx=document.getElementById('imp-text').value; try{IMP=parseImport(itx,false);IMP.txt=itx;}catch(err){IMP={err:err.message};} document.getElementById('imp-res').innerHTML=impResHTML(); return;}
-  if(d.impgo&&IMP&&!IMP.err){var I=IMP; b.disabled=true; IMP=null; saveContent(function(c){c.exercises=Object.assign(c.exercises||{},I.exs); if(I.ses.length){var arr3=baseSess(c); I.ses.forEach(function(ns){var k=-1; arr3.forEach(function(x,q){if(x.id===ns.id)k=q;}); if(k>=0) arr3[k]=ns; else arr3.push(ns);}); c.sessions=arr3;}},I.rep.length||I.upd.length?'Importiert und ersetzt':'Importiert').then(function(ok){if(ok){IMP=null;TTAB=I.ses.length?'einheiten':'uebungen';renderTrainer();window.scrollTo(0,0);}});return;}
+  if(d.impgo&&IMP&&!IMP.err){var I=IMP; b.disabled=true; IMP=null;
+    var hasC=I.ses.length||Object.keys(I.exs).length||I.chs.length||I.chDel.length||I.news!==undefined||I.amp;
+    var step=hasC?saveContent(function(c){ if(Object.keys(I.exs).length) c.exercises=Object.assign(c.exercises||{},I.exs); if(I.ses.length){var arr3=baseSess(c); I.ses.forEach(function(ns){var k=-1; arr3.forEach(function(x,q){if(x.id===ns.id)k=q;}); if(k>=0) arr3[k]=ns; else arr3.push(ns);}); c.sessions=arr3;}
+        if(I.chs.length||I.chDel.length){ var L=(Array.isArray(c.challenges)?c.challenges:[]).filter(function(x){return I.chDel.indexOf(x.id)<0;});
+          I.chs.forEach(function(nc){ var o=clone(nc); delete o._neu; var k=-1; L.forEach(function(x,q){if(x.id===o.id)k=q;}); L=L.filter(function(x,q){return q===k||x.from!==o.from;}); k=-1; L.forEach(function(x,q){if(x.id===o.id)k=q;}); if(k>=0) L[k]=o; else L.push(o); }); c.challenges=L; }
+        if(I.news!==undefined){ if(I.news) c.news={text:esc(I.news),d:today()}; else delete c.news; }
+        if(I.amp){ if(I.amp==='on') delete c.ampMode; else c.ampMode=I.amp; }
+      },I.rep.length||I.upd.length||I.chs.some(function(x){return !x._neu;})?'Importiert und ersetzt':'Importiert'):Promise.resolve(true);
+    step.then(function(ok){ if(!ok) return false; var bad=[];
+      return I.pl.reduce(function(pr,r){ return pr.then(function(){ var patch={}; if(Object.keys(r.levels).length){patch.levels=r.levels; patch.lt=Date.now();} if(r.note!==undefined){patch.note=esc(r.note); patch.nt=Date.now();}
+          var cc=Object.assign({},r.p.coach||{},patch); return rpc('trainer_coach',{p_pw:TPW,p_id:r.p.id,p_coach:cc}).then(function(){r.p.coach=cc;}).catch(function(){bad.push(r.p.name);}); }); },Promise.resolve())
+        .then(function(){ if(I.pl.length) toast(bad.length?'Nicht gespeichert bei: '+bad.join(', '):(hasC?'Importiert, auch bei '+I.pl.length+' Spieler'+(I.pl.length>1?'n':''):'Bei '+I.pl.length+' Spieler'+(I.pl.length>1?'n':'')+' übernommen'),bad.length?1:0); return true; });
+    }).then(function(ok){ if(ok){ IMP=null; TTAB=I.ses.length?'einheiten':Object.keys(I.exs).length?'uebungen':(I.chs.length||I.chDel.length)?'challenge':I.pl.length&&!hasC?'spieler':TTAB; renderTrainer(); window.scrollTo(0,0);} else { b.disabled=false; } });
+    return;}
   if(d.expdl){var blob=new Blob([JSON.stringify(exportObj(),null,2)],{type:'application/json'}),a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='athletik-u15-'+today()+'.json'; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500); return;}
   if(d.expcp){var tx2=JSON.stringify(exportObj(),null,2); (navigator.clipboard?navigator.clipboard.writeText(tx2):Promise.reject()).then(function(){toast('Kopiert – jetzt im Claude-Chat einfügen');}).catch(function(){toast('Kopieren ging nicht. Nimm „Als Datei sichern“.',1);}); return;}
   if(d.tpw){
